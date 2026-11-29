@@ -6171,6 +6171,15 @@ and 22; one file wants 19.
      CODE reference`. So it is either something a program cannot
      see, with a fault where it would show, or an exception to D2;
      step 17's proposal says which.
+     *Stevan, 2026-11-29: "Expressiveness is the goal, and Scalar
+     should not be a Tensor."* So it is the kind a program can see:
+     an object that is called, or added. perl spells that `use
+     overload` (`"&{}"`, `"0+"`, both of which run on a `class`
+     object under 5.42), and the question joins overloading's in
+     step 17's proposal: whether perl's spelling is taken, which
+     keeps D2, or one of the language's own, which is an exception
+     to it. For the port, `Scalar` becomes a class of its own
+     holding its number, and stops being a `Tensor` of one element.
    - **How a module is found** (18): grey-static is loaded by its
      loader, which sets the paths; the port needs plain `use
      Stream;` and a rule for where `Stream.pm` is.

@@ -2,14 +2,16 @@
 
 A template for building a programming language with an AI agent as the
 builder and a person as the designer. It captures the process that built
-[a64-slight](https://github.com/pmmc-labs/a64-slight): a Lisp on an actor
-runtime, compiled to native AArch64 and x86-64, in 310 commits over four
-weeks, with 340 golden tests, a decision log of 290 entries and a type
-checker, two targets and a replayable runtime, all of it green at every
-step.
+[a64-slight](https://github.com/stevan/a64-slight): a Lisp on an actor
+runtime, compiled to native AArch64 and x86-64, in five weeks, with 340
+golden tests, a decision log of 290 entries, a type checker, two
+targets and a replayable runtime, all of it green at every step.
 
 The process is the product here. Nothing in this repo is specific to
-Lisps, actors or native code.
+Lisps, actors or native code. It has since built a second language,
+[curly](https://github.com/stevan/curly), a subset of Perl compiled
+through C. The workbench itself was written the same way, by Claude
+working to my direction.
 
 ## What's here
 
@@ -49,3 +51,8 @@ Lisps, actors or native code.
    replace the calculator's decisions (D1 to D7), keep D8 to D10.
 5. Propose the next step. From then on the loop in `docs/PROCESS.md`
    runs.
+
+## Licence
+
+Copyright (c) 2026 Stevan Little. Released under the MIT License; the
+text is in [`LICENSE`](LICENSE).

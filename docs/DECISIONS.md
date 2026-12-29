@@ -145,3 +145,11 @@ agent's.)* Languages are the main use, and migrating old code is an
 experiment. `SKETCH.md` is cut to a page around it. Rejected: languages
 alone, which leaves out what curly and the second rs-slight already did,
 rebuilding an existing system with that system as the judge.
+
+**W17. No more rules until another project has used these, and that project
+is curly.** *(User, 29 December 2026: "yes, agreed with curly", to the list
+in `SKETCH.md`.)* The method grew by three rules from one run (W12 to W14),
+and nothing has tried them. curly has the copied version of the workbench,
+so installing the shared one there tries joining a project under way, and
+the move SMOL would need too. Then `MODELS.md` is cut to a page. Rejected:
+a64-slight first, whose process is its own and has less to swap out.

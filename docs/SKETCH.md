@@ -54,11 +54,11 @@ only project so far to use the shared folder and send something back.
 
 ## What's next
 
-Proposed, and not agreed yet:
+Agreed, in this order ([W17](DECISIONS.md)):
 
 1. Add no more rules until another project has used these.
-2. Install it in a project under way, curly or a64-slight, whichever is
-   being worked on.
+2. Install it in curly, which has the copied version, so this tries moving
+   from that to the shared one.
 3. Cut `MODELS.md` to a page.
 
 The first sketch, with the evidence from seven languages, is

@@ -26,9 +26,16 @@ OLD = os.path.abspath(os.path.join(ROOT, 'build', 'oracle', 'slight'))
 def says(path):
     """What the first rs-slight prints of a program, as t/run.sh has it."""
     folder, name = os.path.split(path)
-    stdin = path[:-len('.slight')] + '.stdin'
+    stem = path[:-len('.slight')]
+    stdin = stem + '.stdin'
+    if os.path.exists(stem + '.args'):
+        with open(stem + '.args', encoding='utf-8') as f:
+            args = f.read().split()
+    else:
+        with open(path, encoding='utf-8') as f:
+            args = [a for line in re.findall(r'^; args: (.*)$', f.read(), re.M) for a in line.split()]
     with open(stdin if os.path.exists(stdin) else os.devnull, 'rb') as given:
-        r = subprocess.run([OLD, name], cwd=folder, stdin=given, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
+        r = subprocess.run([OLD, name] + args, cwd=folder, stdin=given, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
     return r.stdout + (f'exit: {r.returncode}\n'.encode() if r.returncode else b'')
 
 

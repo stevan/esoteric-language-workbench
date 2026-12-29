@@ -325,9 +325,19 @@ art, with projects sending back improvements. It's in
 It started small: ten programs, ten pages of prior art and six traps. The
 redo of rs-slight will say whether the shape is right. What to look for:
 
-- Did anyone take a program from it into `wanted/`?
-- Did a trap stop a bug, or was it read after?
-- Did anything come back?
+- Did anyone take a program from it into `wanted/`? *Four of the eleven,
+  and the planner took them. No builder added one, and D4 gave them no
+  reason to. The review used six of its tasks to show how narrow the result
+  was, which may be the better use of them.*
+- Did a trap stop a bug, or was it read after? *Two of the three that step 1
+  was told to read did: deep nesting, and memory that grows. The third,
+  `size-arithmetic`, was met again in step 4, whose builder wasn't told to
+  read it. A trap works when the step names it.*
+- Did anything come back? *One file of nine notes on the method, all worth
+  reading, and nothing for the library itself: no trap, program or page.*
+
+So the shape is right for programs and traps. Prior art wasn't used, which
+says little: this project had the first one's documents.
 
 ## The branches
 
@@ -362,8 +372,8 @@ Each step leaves `make test` passing.
    cut to a page, a README for the new shape.
 5. **Make it usable.** The update command and the check on shared files
    (done), and the first skills.
-6. **Prove it.** Redo rs-slight with it, light version first, and harvest.
-   Planned and ready to run: [`lab/rs-slight/`](../lab/rs-slight/README.md).
+6. **Prove it (done once).** Redo rs-slight with it, light version first,
+   and harvest. What it found: [`lab/rs-slight/`](../lab/rs-slight/README.md).
 7. **Then try a small migration**, and see what the core really is.
 
 ## Questions still open

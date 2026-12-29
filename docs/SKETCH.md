@@ -12,9 +12,15 @@ a64-slight, curly and rs-slight.
   divergence.
 - The model experiments are ongoing.
 
-**Not settled:** what the workbench is for (languages, or also migrating
-legacy code), and how a project should use it. Everything below on those
-two is my proposal.
+- The shared parts are shared, in a folder with an update command
+  ([W2 and W3](DECISIONS.md)).
+
+**Not settled:** what the workbench is for: languages, or also migrating
+legacy code. Everything below on that is my proposal.
+
+**Done:** steps 1 and 2 of the order of work, and the update command of
+step 5. So "The picture" and "The branches" describe how it was before,
+and paths there are as they were then.
 
 I read the process documents, instructions, history, checks and reviews
 closely. I searched the big logs (curly's documents alone are 2.3 MB)
@@ -179,13 +185,13 @@ for the next one.
 ```
   esoteric-language-workbench/
   ├── README.md      what this is, the picture, how to start
-  ├── method/        what we know                 (shared)
-  │     process.md     the loop and its rules, short
-  │     oracles.md     where right answers come from; pick one first
-  │     shapes.md      compiler, interpreter, VM: what changes
-  │     traps.md       bugs that recur across projects
-  │     models.md      which model for what, one page
-  ├── tools/         checks, index, decision browser   (shared)
+  ├── workbench/     what every project has            (shared)
+  │   ├── method/      the loop and its rules, short
+  │   │               where right answers come from; pick one first
+  │   │               compiler, interpreter, VM: what changes
+  │   │               bugs that recur across projects
+  │   │               which model for what, one page
+  │   └── tools/       checks, index, decision browser
   ├── start/         CLAUDE.md and docs/ skeletons     (created once)
   ├── example/       the calculator, a complete language using all this
   └── lab/           the model experiments: records, briefs, judges
@@ -316,16 +322,16 @@ that direction isn't written down in curly.
 
 Each step leaves `make test` passing.
 
-1. **Rescue.** Merge the interpreter section and the designer record.
+1. **Rescue (done).** Merge the interpreter section and the designer record.
    Tag and remove branches.
-2. **Separate.** Move files into `method/`, `tools/`, `start/`, `example/`
+2. **Separate (done).** Move files into `workbench/`, `start/`, `example/`
    and `lab/`. The calculator's tests then test the shared tools.
 3. **Harvest.** Take the general parts of curly's checks, index and
    browser, SMOL's documentation check, and the traps from all of them.
 4. **Rewrite.** `process.md` corrected by the evidence above, `models.md`
    cut to a page, a README for the new shape.
-5. **Make it usable.** The update command, the check on shared files, and
-   the first skills.
+5. **Make it usable.** The update command and the check on shared files
+   (done), and the first skills.
 6. **Prove it.** Redo rs-slight with it, light version first, and harvest.
 7. **Then try a small migration**, and see what the core really is.
 
@@ -334,10 +340,6 @@ Each step leaves `make test` passing.
 1. **Is the scope right?** "Building something with an agent, against an
    independent source of truth", with languages first and migration as an
    experiment. Or is that too broad?
-2. **Is the shared folder the way to use it?** The alternative worth
-   weighing is the plugin, if working only inside Claude Code is enough.
-3. **Are two weights right**, or one light process that grows?
-4. **Which legacy code** would make a good first migration? Small, with
+2. **Are two weights right**, or one light process that grows?
+3. **Which legacy code** would make a good first migration? Small, with
    behaviour you can run and record, is what matters.
-
-The rescue doesn't depend on any of these.

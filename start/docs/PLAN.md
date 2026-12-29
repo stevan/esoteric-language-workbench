@@ -1,0 +1,32 @@
+# Plan
+
+The language works and its tests pass at the end of every step, and each
+step adds one feature. Steps are sized to be a session or two each.
+
+Read [`DESIGN.md`](DESIGN.md) first. Where a step meets an **(open)**
+item, propose options before building.
+
+## Where the steps stand
+
+A state is one of **built**, **begun**, **proposed**, **next** or
+**outlined**. This table is the one place that says so.
+
+| Step | What | State |
+|---|---|---|
+| 0 | The smallest program, end to end | next |
+
+## Steps
+
+Each step says what it adds, what it decides, what tests it adds and
+where their expected output comes from, which documents it moves, and what
+it leaves out on purpose. **Referee** says whether a second implementation
+is wanted, and why; **Size** says how capable a model it needs
+(`workbench/method/MODELS.md`).
+
+### 0. The smallest program, end to end
+
+Referee: none. Size: [fill: size].
+
+[fill: one literal, read, run and printed; the runner; a golden test by
+hand. If the language runs on another language's runtime, answer
+DESIGN.md's "What the host gives" first.]

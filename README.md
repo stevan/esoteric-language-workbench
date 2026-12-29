@@ -1,58 +1,80 @@
 # esoteric-language-workbench
 
-A template for building a programming language with an AI agent as the
-builder and a person as the designer. It captures the process that built
-[a64-slight](https://github.com/stevan/a64-slight): a Lisp on an actor
-runtime, compiled to native AArch64 and x86-64, in five weeks, with 340
-golden tests, a decision log of 290 entries, a type checker, two
-targets and a replayable runtime, all of it green at every step.
+A way of building programming languages with an AI agent as the builder
+and a person as the designer, and the tools it needs. What one language
+teaches is kept here for the next one.
 
-The process is the product here. Nothing in this repo is specific to
-Lisps, actors or native code. It has since built a second language,
-[curly](https://github.com/stevan/curly), a subset of Perl compiled
-through C. The workbench itself was written the same way, by Claude
-working to my direction.
+It began as the process behind
+[a64-slight](https://github.com/stevan/a64-slight), a Lisp compiled to
+native code. It has since been used for
+[curly](https://github.com/stevan/curly), a subset of Perl, and
+[SMOL](https://github.com/stevan/smol), a small object model.
 
-## What's here
+## The picture
 
-| Path | |
-|---|---|
-| `CLAUDE.md` | The agent's standing instructions, as a template. Fill the brackets, keep the rules. |
-| `docs/PROCESS.md` | The method: the rules, why each one is there, what a session looks like, and what each party does. Read this first. |
-| `docs/REPORT.md` | What the workbench found: the process, who can do which part of it, and the limits, on one page. |
-| `docs/briefs/decisions-browser.md` | The brief for a hyperlinked, graphed browser for a decision log, a64-slight's first. |
-| `tools/decisions/` | That browser: a log read into JSON, and one HTML page of it, hyperlinked, graphed and as an arc map. `make decisions` builds this log's and a64-slight's. |
-| `docs/DESIGN.md` | Skeleton: the language and implementation as agreed, with **(open)** marking what isn't. |
-| `docs/DECISIONS.md` | Skeleton: numbered decisions, who made each, why, and what was turned down. |
-| `docs/PLAN.md` | Skeleton: numbered steps, each one feature, each ending green with tests added. |
-| `docs/LANGUAGE.md` | Skeleton: the language as it is, for someone writing programs in it. |
-| `t/README.md` | The golden-test discipline: expected output from an independent source, never from the implementation. |
-| `t/models/README.md` | Models: small programs in another language that write expected outputs, rerun and never patched. `t/models/arith.py` is a worked one. |
-| `t/checks.py` | The mechanical checks: models rerun and compared, tests paired, the referee agreeing with every test, commits naming their decision. |
-| `t/referee/` | The referee: a second implementation from the decisions, which a delegated model is judged against. |
-| `docs/MODELS.md` | Which tasks need which size of model, when to escalate, when a smaller one is safe. |
-| `exp/local/` | The same experiments on a local model through ollama: a plain agent loop, the briefs, the runs. |
-| `exp/interpreter/` | The interpreter experiment: the workbench as an interpreter (the tag `lab/interpreter`), seven builds by bare sessions, a control without the host checklist, and two step 6s aimed at the host; the record, the briefs, the judge and its results. |
-| `exp/designer/` | The designer experiment: an agent designing a language alone, twice (Strata, then Ditto); the record, the briefs, Ditto's referee and fuzzer, and the results. |
-| `exp/README.md` | What each experiment is, and the tags that hold its branches. |
-| `bin/`, `compiler/`, `runtime/`, `t/run.sh`, `Makefile` | Steps 0 and 1, worked: a calculator, the smallest end-to-end compiler, its runner and its tests. |
+```
+  workbench/    shared: the method and the tools      ⇄  every project
+  start/        what a new project begins with        →  becomes its own
+  example/      the calculator, a finished language using both
+  lab/          experiments: which AI model can do what
+  docs/         this repository's own decisions and plans
+```
+
+The first two are what a project gets. `workbench/` stays the same
+everywhere: a project updates it with one command, and a check fails if
+it's edited there. The files from `start/` belong to the project from then
+on.
 
 ## Using it
 
-1. Copy the tree into a new repo (or use it as a GitHub template).
-2. Fill `CLAUDE.md`'s brackets: the language's name, the host language,
-   the toolchain, the commands.
-3. Write `docs/DESIGN.md`'s goals and the first decisions in
-   `docs/DECISIONS.md` (D1 to D10 or so are the scope: what it's for,
-   what's cut, what's borrowed). These are the person's, not the agent's.
-4. Steps 0 and 1 are built: a TypeScript compiler that Node runs as it
-   is, integer arithmetic compiled to C and linked with a C runtime,
-   `t/run.sh`, a `Makefile`, golden tests from a model, and the checks.
-   `make test` should pass; `make hooks` installs the commit check.
-   Rename `lang`, `langc` and `.lang` to the language's own, keep or
-   replace the calculator's decisions (D1 to D7), keep D8 to D10.
-5. Propose the next step. From then on the loop in `docs/PROCESS.md`
-   runs.
+You need Python 3, git, and whatever your language is built with. From a
+clone of this repository, for a new language:
+
+```bash
+python3 workbench/tools/sync.py start ../my-language
+```
+
+Then, in `../my-language`:
+
+1. Fill in the blanks, which are written `[fill: ...]`. `make checks` says
+   how many are left.
+2. Decide what the language is for and where its right answers come from.
+   Those are the first entries in `docs/DECISIONS.md`, and they're yours,
+   not the agent's.
+3. Set `EXT` and `build` at the top of `t/run.sh`, and the same names in
+   `t/checks.py`.
+4. Build step 0, the smallest program that runs end to end. From then on
+   the loop in `workbench/method/PROCESS.md` runs.
+
+For a project that's already under way, this adds the shared folder and
+nothing else:
+
+```bash
+python3 workbench/tools/sync.py install ../my-project
+```
+
+Later, in the project, this brings in what's new:
+
+```bash
+make workbench-update
+```
+
+A project with no such target can run
+`python3 workbench/tools/sync.py update`.
+
+## Reading it
+
+- [`workbench/method/PROCESS.md`](workbench/method/PROCESS.md): the
+  method, and why each part of it is there. Start here.
+- [`example/calculator/`](example/calculator/): the method, worked, on a
+  small language.
+- [`lab/README.md`](lab/README.md): the experiments and what they found.
+- [`docs/SKETCH.md`](docs/SKETCH.md): where this is going, and the
+  evidence for it.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): what's been decided about the
+  workbench itself.
+
+`make test` runs the calculator's tests and the shared tools' own.
 
 ## Licence
 

@@ -1,0 +1,51 @@
+(define digits (str/split "0123456789" ""))
+
+(defun every? (f items)
+    (or (nil? items) (and (f (car items)) (every? f (cdr items)))))
+
+(defun number? (s)
+    (and (!= s "") (every? (lambda (c) (member? c digits)) (str/split s ""))))
+
+(defun after (s i) (str/sub s i (str/len s)))
+
+(defun trim (s)
+    (cond
+        ((str/starts-with s " ") (trim (after s 1)))
+        ((str/ends-with s " ") (trim (str/sub s 0 (dec (str/len s)))))
+        (#true s)))
+
+(defun describe (value)
+    (cond
+        ((nil? value) "not set")
+        ((member? value (list "on" "yes" "true")) "on")
+        ((member? value (list "off" "no" "false")) "off")
+        ((number? value) (concat "the number " value))
+        (#true (concat "\"" value "\""))))
+
+(defun ask (settings)
+    (let line (io/read-line))
+    (when (not (nil? line))
+        (let at (str/index-of line " or "))
+        (let name (trim (if (< at 0) line (str/sub line 0 at))))
+        (let default (if (< at 0) () (trim (after line (+ at 4)))))
+        (print name " is " (describe (dict/get settings (str/to-sym name) default)))
+        (ask settings)))
+
+;; section is () until there is one.
+(defun load (n section settings)
+    (let line (trim (io/read-line)))
+    (let at (str/index-of line "="))
+    (let name (if (< at 0) "" (trim (str/sub line 0 at))))
+    (cond
+        ((== line "---") settings)
+        ((or (== line "") (str/starts-with line "#")) (load (inc n) section settings))
+        ((and (str/starts-with line "[") (str/ends-with line "]"))
+            (load (inc n) (str/sub line 1 (dec (str/len line))) settings))
+        ((and (!= name "") (not (nil? section)))
+            (load (inc n) section
+                (dict/put settings (str/to-sym (concat section "." name)) (trim (after line (inc at))))))
+        (#true (do
+            (print "line " n ": not understood")
+            (load (inc n) section settings)))))
+
+(proc/run (lambda () (ask (load 1 () ()))))

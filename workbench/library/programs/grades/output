@@ -1,0 +1,11 @@
+Ann     82.0  71  90 B pass
+Bob     75.0  38  95 C fail
+Cy      90.0  88  92 A pass
+Dee     60.0  60  60 D pass
+Eve   no scores
+Finn    57.4  40  72 F fail
+Gus    100.0 100 100 A pass
+Hana    80.0  79  81 B pass
+Ida    100.0 100 100 A pass
+best: Gus
+6 of 9 passed

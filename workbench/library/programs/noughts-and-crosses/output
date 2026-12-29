@@ -1,0 +1,40 @@
+XXX
+OO.
+...
+X wins
+
+OXX
+XXO
+OOX
+a draw
+
+O..
+.X.
+..X
+move 4: 5 is taken
+
+..X
+...
+...
+move 2: 12 is not a square
+
+XO.
+.X.
+...
+not finished
+
+XX.
+OOO
+..X
+move 7: the game is over
+
+OOX
+.X.
+X..
+move 6: the game is over
+
+XOX
+XO.
+.O.
+O wins
+

@@ -1,0 +1,52 @@
+(define file "to-do.txt")
+
+;; No file yet is an empty list. Each line ends in "\n", so the text after
+;; the last one is nothing.
+(defun load ()
+    (filter (lambda (line) (!= line ""))
+        (str/split (try (lambda () (io/slurp file)) (lambda (e) "")) "\n")))
+
+(defun save (items)
+    (io/spew file (str/join "" (map (lambda (item) (concat item "\n")) items))))
+
+(defun without (i items)
+    (if (== i 0) (cdr items) (cons (car items) (without (dec i) (cdr items)))))
+
+(defun rest-of (line verb) (str/sub line (str/len verb) (str/len line)))
+
+(defun show (items n)
+    (when (not (nil? items))
+        (print n ". " (car items))
+        (show (cdr items) (inc n))))
+
+;; Takes the nth thing out, and saves what `kept` makes of it and the others.
+(defun take-out (n items said kept)
+    (if (and (>= n 1) (<= n (length items)))
+        (do
+            (let item (nth (dec n) items))
+            (save (kept item (without (dec n) items)))
+            (print said item))
+        (print "there is no " n)))
+
+(defun obey (line items)
+    (cond
+        ((str/starts-with line "add ")
+            (do
+                (let item (rest-of line "add "))
+                (save (append items (list item)))
+                (print "added " (inc (length items)) ": " item)))
+        ((str/starts-with line "done ")
+            (take-out (code/parse (rest-of line "done ")) items "done: " (lambda (item others) others)))
+        ((str/starts-with line "first ")
+            (take-out (code/parse (rest-of line "first ")) items "first: " cons))
+        ((and (== line "list") (nil? items)) (print "nothing to do"))
+        ((== line "list") (show items 1))
+        (#true (print "what is " line "?"))))
+
+(defun go ()
+    (let line (io/read-line))
+    (when (not (nil? line))
+        (obey line (load))
+        (go)))
+
+(proc/run go)

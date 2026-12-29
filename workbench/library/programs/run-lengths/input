@@ -1,0 +1,10 @@
+pack aaab
+pack hello  there
+pack zzzzzzzzzzzz!
+unpack 3a1b
+unpack 12z1!
+unpack abc
+unpack 3a2
+unpack 0a1b
+unpack 1  2x
+unpack 1 2-10+

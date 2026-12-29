@@ -1,0 +1,44 @@
+(define names (str/split "January February March April May June July August September October November December" " "))
+
+(defun divides? (n by) (== (% n by) 0))
+
+(defun leap? (year)
+    (or (and (divides? year 4) (not (divides? year 100))) (divides? year 400)))
+
+(defun days (month year)
+    (if (and (== month 2) (leap? year)) 29
+        (nth (dec month) (list 31 28 31 30 31 30 31 31 30 31 30 31))))
+
+;; Days from the start of 1900 to the start of a year, or of a month in it.
+(defun days-to-year (y)
+    (if (== y 1900) 0 (+ (if (leap? (dec y)) 366 365) (days-to-year (dec y)))))
+
+(defun days-to-month (month year)
+    (if (== month 1) (days-to-year year)
+        (+ (days (dec month) year) (days-to-month (dec month) year))))
+
+(defun weeks (cells)
+    (if (<= (length cells) 7) (print (str/join " " cells))
+        (do
+            (print (str/join " " (take 7 cells)))
+            (weeks (skip 7 cells)))))
+
+(defun blanks (n) (if (== n 0) () (cons "  " (blanks (dec n)))))
+
+(defun show (month year)
+    (if (or (< month 1) (> month 12)) (print "no month " month)
+        (do
+            (print (nth (dec month) names) " " year)
+            (print "Mo Tu We Th Fr Sa Su")
+            (weeks (append (blanks (% (days-to-month month year) 7))
+                (map (lambda (d) (str/format-num d 2)) (range 1 (days month year) 1))))))
+    (print ""))
+
+(defun go ()
+    (let line (io/read-line))
+    (when (not (nil? line))
+        (match (map code/parse (str/split line " "))
+            ((month year) (show month year)))
+        (go)))
+
+(proc/run go)

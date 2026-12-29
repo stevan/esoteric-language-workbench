@@ -127,3 +127,13 @@ compared by every request.** *(User, as W12.)* `MODELS.md` kept that work
 for large models. Sonnet did it, with faults a reader could find; Haiku's
 steps there left more. Medium may also lead a detailed plan. It's from one
 run, and `MODELS.md` says so.
+
+**W15. Eight more tasks in the library, chosen for the everyday operations
+the first ten barely touch, and a table for picking by them.** *(User, 29
+December 2026: "add some library tasks to the wanted/ library, so we have
+more variety and avoid the weirdness of not including common builtins";
+which tasks, and the table, are the agent's.)* Each ran in Python, Perl and
+the first rs-slight with the same output. rs-slight-2 runs none of them as
+written, so any would have shown what it lacked. Rejected: a list of
+builtins every language must have, which says nothing about how they're
+used, and isn't the same list for every language.

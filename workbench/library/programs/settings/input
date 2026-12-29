@@ -1,0 +1,28 @@
+# where it runs
+lost = 1
+[server]
+port = 80
+  name =  my box 
+debug=yes
+port = 8080
+
+what is this
+= 5
+[mail]
+port = 25
+send = off
+rule = to = bob
+sign =
+---
+server.port
+server.name
+server.debug
+server.debug or no
+server.timeout
+server.timeout or 30
+mail.port
+mail.send
+mail.rule
+mail.sign or x
+mail.host or local host
+lost

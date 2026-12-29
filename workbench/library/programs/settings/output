@@ -1,0 +1,15 @@
+line 2: not understood
+line 9: not understood
+line 10: not understood
+server.port is the number 8080
+server.name is "my box"
+server.debug is on
+server.debug is on
+server.timeout is not set
+server.timeout is the number 30
+mail.port is the number 25
+mail.send is off
+mail.rule is "to = bob"
+mail.sign is ""
+mail.host is "local host"
+lost is not set

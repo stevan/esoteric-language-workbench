@@ -1,0 +1,39 @@
+(define digits (str/split "0123456789" ""))
+
+(defun every? (f items)
+    (or (nil? items) (and (f (car items)) (every? f (cdr items)))))
+
+(defun whole? (cell)
+    (if (str/starts-with cell "-") (and (> (str/len cell) 1) (whole? (str/sub cell 1 (str/len cell))))
+        (every? (lambda (c) (member? c digits)) (str/split cell ""))))
+
+(defun trim-end (s)
+    (if (str/ends-with s " ") (trim-end (str/sub s 0 (dec (str/len s)))) s))
+
+(defun read-rows ()
+    (let line (io/read-line))
+    (if (nil? line) () (cons (str/split line ",") (read-rows))))
+
+;; nth is () past the end of a short row.
+(defun cell (row i)
+    (let found (nth i row))
+    (if (nil? found) "" found))
+
+;; What a column needs to be printed: (width right?).
+(defun measure (rows i)
+    (let cells (map (lambda (row) (cell row i)) rows))
+    (list (list/foldl 0 max (map str/len cells)) (every? whole? (cdr cells))))
+
+(defun line (row columns)
+    (trim-end (str/join "  " (map
+        (lambda (i)
+            (match (nth i columns)
+                ((width right?) ((if right? str/pad-start str/pad-end) (cell row i) width " "))))
+        (range 0 (dec (length columns)) 1)))))
+
+(proc/run (lambda ()
+    (let rows (read-rows))
+    (let columns (map (lambda (i) (measure rows i)) (range 0 (dec (length (car rows))) 1)))
+    (print (line (car rows) columns))
+    (print (str/join "  " (map (lambda (c) (str/repeat "-" (car c))) columns)))
+    (map (lambda (row) (print (line row columns))) (cdr rows))))

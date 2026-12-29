@@ -7,13 +7,16 @@
 # printf %b's escapes (\n, \t, \\, \0nnn in octal; \033 is ESC); without
 # one, stdin is empty. "; args: words" gives the program its arguments,
 # split at spaces, and "; env: NAME=value ..." sets variables for it.
+# A file beside it, NAME.stdin or NAME.args, does as well, and is how a
+# program from workbench/library/ has them.
 # $JOBS tests run at once (default: one per CPU). Each says ok or FAIL as
 # it finishes; what each failure printed comes at the end, in order.
 cd "$(dirname "$0")/.." || exit 2
 # A test that runs longer than $TIMEOUT seconds is killed, and fails.
-# (macOS has no timeout(1), hence the watchdog.)
+# (macOS has no timeout(1).)
 TIMEOUT=${TIMEOUT-60}
-export TIMEOUT
+OUTPUT_BLOCKS=${OUTPUT_BLOCKS-16384}
+export TIMEOUT OUTPUT_BLOCKS
 
 # What every test assumes of the runtime. Add each knob here as the
 # runtime gains it, so that no test depends on the machine it runs on:
@@ -22,20 +25,31 @@ export TIMEOUT
 # export LANG_CLOCK=virtual
 # export LANG_SEED=1
 
-# The watchdog leaves a file to say it killed the test, since its own
-# output can't go down the pipe to diff: diff would wait for it.
+# It runs in a directory of its own, empty, so that a file it writes is
+# there for no other test, nor for itself next time. What it prints goes
+# to a file: a loop that prints without end is
+# stopped by the system at $OUTPUT_BLOCKS blocks of 512 bytes. The time is
+# an alarm, which survives exec, so nothing is left in the background to
+# kill: a Mac's sh reports every job it finds killed. Python ignores two
+# signals that the program must not. (From curly and SMOL.)
 output() {
-    rm -f "$1.killed"
+    rm -rf "$1.dir"
     set -f                                  # $3 and $4 are split into words, not globbed
-    env $4 "./$1" $3 <"$2" 2>&1 &
-    set +f
-    pid=$!
-    ( sleep "$TIMEOUT" && : >"$1.killed" && kill "$pid" ) >/dev/null 2>&1 &
-    watchdog=$!
-    wait "$pid" 2>/dev/null
+    ( here=$(pwd); mkdir "$1.dir" && cd "$1.dir" && ulimit -f "$OUTPUT_BLOCKS" && exec env $4 python3 -I -c '
+import os, signal, sys
+for s in (signal.SIGPIPE, signal.SIGXFSZ):
+    signal.signal(s, signal.SIG_DFL)
+signal.alarm(int(sys.argv[1]))
+os.execv(sys.argv[2], sys.argv[2:])' "$TIMEOUT" "$here/$1" $3 <"$here/$2" >"$here/$1.output" 2>&1 ) 2>/dev/null
     status=$?
-    kill "$watchdog" 2>/dev/null
-    [ -f "$1.killed" ] && echo "killed after ${TIMEOUT}s"
+    set +f
+    if [ $status -eq 153 ]; then            # 128 and SIGXFSZ
+        echo "stopped: it printed more than $OUTPUT_BLOCKS blocks of 512 bytes"
+    else
+        cat "$1.output"
+    fi
+    rm -rf "$1.output" "$1.dir"
+    [ $status -eq 142 ] && echo "killed after ${TIMEOUT}s"       # 128 and SIGALRM
     [ $status -eq 0 ] || echo "exit: $status"
 }
 
@@ -46,11 +60,17 @@ if [ "$1" = "--one" ]; then
     name=$(basename "$src")
     name=${name%.*}
     bin=build/t/$name
-    printf '%b' "$(sed -n 's#^; stdin: ##p' "$src")" >"$bin.stdin"
+    if [ -f "${src%.*}.stdin" ]; then
+        cp "${src%.*}.stdin" "$bin.stdin"
+    else
+        printf '%b' "$(sed -n 's#^; stdin: ##p' "$src")" >"$bin.stdin"
+    fi
+    args=$(sed -n 's#^; args: ##p' "$src")
+    [ -f "${src%.*}.args" ] && args=$(cat "${src%.*}.args")
     if ! node bin/langc.ts -o "$bin" "$src" >"$bin.fail" 2>&1; then
         echo "FAIL $name (compile)"
         exit 1
-    elif output "$bin" "$bin.stdin" "$(sed -n 's#^; args: ##p' "$src")" "$(sed -n 's#^; env: ##p' "$src")" | diff -u "${src%.*}.expected" - >"$bin.fail"; then
+    elif output "$bin" "$bin.stdin" "$args" "$(sed -n 's#^; env: ##p' "$src")" | diff -u "${src%.*}.expected" - >"$bin.fail"; then
         rm -f "$bin.fail"
         echo "ok   $name"
     else

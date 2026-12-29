@@ -93,6 +93,21 @@ needing a workaround counted against the design. All six compiled the
 first time, unchanged. The first language had examples too, but none
 that could count against it, and it came out too strange to use.
 
+The library has ordinary programs to choose from (`library/README.md`). It
+widens what a person thinks of, and doesn't choose for them.
+
+### What one project learns goes back
+
+A lesson that stays in one project is learned again in the next. a64-slight
+found that `str/repeat` could be asked for a size that wrapped. Six weeks
+later rs-slight, a different implementation of the same language, had the
+same fault in the same function. curly made the shared tools much better,
+and for a month nobody else had them.
+
+So before a step ends, ask what in it another language would want to know:
+a trap, a tool, something read. It goes in `to-workbench/`, where the
+workbench collects it from.
+
 ### Golden tests from an independent source
 
 A golden test is a program and its expected output. The rule is that

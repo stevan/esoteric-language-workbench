@@ -157,6 +157,8 @@ limit.
   compiler itself is `langc: internal error: ...` with Node's stack.
   `LANG_CC` overrides the C compiler.
 - `make decisions`: `build/decisions.html`, a browser of the decision log.
+  `make index` writes `docs/INDEX.md`, which documents this short don't
+  need.
 
 The runtime prints the program's value, then a newline, and exits 0. A
 fault is `fault: ...` on stderr and exit 1. The golden tests check

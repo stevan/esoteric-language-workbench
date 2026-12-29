@@ -7,6 +7,8 @@
 #               implementation names a decision or a plan step
 # make hooks    install the commit-msg hook that checks that as you commit
 # make decisions  build/decisions.html, a browser of the decision log
+# make index    docs/INDEX.md, a line per decision and step, for when the
+#               documents are too long to read
 # make workbench-update  the shared files, workbench/, from the workbench
 # make clean    remove build/
 
@@ -32,10 +34,15 @@ hooks:
 	chmod +x "$$dir/commit-msg" && echo "installed $$dir/commit-msg"
 
 DEC = workbench/tools/decisions
+# The project's other documents, those worth reading beside the log first.
+DOCS = $(filter-out docs/DECISIONS.md docs/INDEX.md,$(wildcard docs/LANGUAGE.md docs/DESIGN.md docs/PLAN.md) $(filter-out docs/LANGUAGE.md docs/DESIGN.md docs/PLAN.md,$(wildcard docs/*.md)))
 decisions:
 	@mkdir -p build
-	@python3 $(DEC)/extract.py docs/DECISIONS.md -o build/decisions.json $(foreach f,PLAN DESIGN LANGUAGE BACKGROUND,$(if $(wildcard docs/$(f).md),--doc docs/$(f).md))
+	@python3 $(DEC)/extract.py docs/DECISIONS.md -o build/decisions.json $(foreach f,$(DOCS),--doc $(f))
 	@python3 $(DEC)/page.py build/decisions.json -o build/decisions.html --name $(notdir $(CURDIR))
+
+index:
+	@python3 workbench/tools/index.py
 
 workbench-update:
 	@python3 workbench/tools/sync.py update
@@ -43,4 +50,4 @@ workbench-update:
 clean:
 	rm -rf build
 
-.PHONY: test golden checks models commits hooks decisions workbench-update clean
+.PHONY: test golden checks models commits hooks decisions index workbench-update clean

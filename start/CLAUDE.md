@@ -16,15 +16,18 @@ and both matter.
 **What a person can do with it now:** [fill: in plain words, without
 decision numbers.]
 
-**Next:** [fill: the step to propose or build, and which wanted programs
-it gets running.]
+**Next:** [fill: "step 1, ...", as `docs/PLAN.md`'s table has it, and
+which wanted programs it gets running.]
 
 Keep this to a few lines: it's loaded into every session. The account of
 each step, with its counts, goes in `docs/STATUS-LOG.md`, which isn't.
+`make checks` fails when this file passes 20,000 bytes.
 
 ## Where to look
 
-Search first, and read the part that answers the question.
+Search first, and read the part that answers the question. Once the
+documents are long, `make index` writes `docs/INDEX.md`, a line for each
+decision and step with where it is; search that.
 
 | Question | Read |
 |---|---|
@@ -32,7 +35,8 @@ Search first, and read the part that answers the question.
 | What was agreed about the design? | `docs/DESIGN.md`; **(open)** marks what hasn't been confirmed |
 | Why is it so, and what was turned down? | `docs/DECISIONS.md`; check it before "improving" something |
 | What's built, what's to come, and what's parked? | `docs/PLAN.md` |
-| What came before? | `docs/BACKGROUND.md` |
+| What came before? | `docs/BACKGROUND.md`; `workbench/library/prior-art/` for what other projects read |
+| Has another project met this bug? | `workbench/library/traps/`; read them all before step 0, they're short |
 | How do we work, and why? | `workbench/method/PROCESS.md` |
 
 ## What to build
@@ -94,7 +98,7 @@ Search first, and read the part that answers the question.
 - Keep a working language with passing tests at the end of every step.
   Each step adds golden tests.
 - When a form or builtin is added or changes, update `docs/LANGUAGE.md`
-  in the same commit.
+  in the same commit. Its programs are run by `make checks`.
 - When editing with scripts, assert that each replacement matched.
 - A commit that touches the implementation names its decision or plan
   step in the subject (`make hooks` installs the check).
@@ -106,9 +110,9 @@ Search first, and read the part that answers the question.
   ask in a session with a person; as a sub-agent, build and put it first
   in your report.
 - **`workbench/` is shared with other projects: don't edit it here.** A
-  check only this language needs goes in `t/checks.py`. A change every
-  language would want is made in the workbench, then `make
-  workbench-update` brings it here.
+  check only this language needs goes in `t/checks.py`. Something every
+  project would want, a lesson, a trap or something you read included, goes
+  in `to-workbench/`, laid out as `workbench/` is (its README).
 
 ## Code style
 

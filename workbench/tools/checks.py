@@ -33,6 +33,20 @@ write.
             change can be found from the log and the log from the
             change. `commit-msg FILE [--staged]` checks one message, for
             the git hook that `make hooks` installs.
+  docs      Each program in docs/LANGUAGE.md and docs/guide/ (a code
+            block marked with the language: ```lang for `.lang`) is run
+            by t/run.sh, and prints what the ```output block after it
+            says. A program with no such block fails; code that isn't a
+            whole program goes in a block with no mark. From SMOL.
+  steps     docs/PLAN.md's "Where the steps stand", the one table of each
+            step's state: every row has a step and a state, no step is
+            there twice, one at most is **next**, and CLAUDE.md's
+            **Next:** names it. From curly, where the same fact was in
+            five places and wrong in three.
+  handoff   CLAUDE.md is loaded into every session, so it stays under
+            `handoff` bytes (20,000 unless the project says). curly's
+            reached 169,000.
+  index     docs/INDEX.md, if there is one, is up to date (index.py).
   shared    No file in workbench/ was edited here (sync.py).
   wanted    Not a failure: how many of the programs the person wants
             (wanted/, PROCESS.md) don't run yet.
@@ -47,6 +61,7 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
+import index
 import sync
 
 # The project's, set by main.
@@ -165,9 +180,89 @@ def check_commit_msg(path, staged):
     files = subprocess.run(['git', 'diff', '--cached', '--name-only'], capture_output=True, text=True, check=True).stdout.splitlines() if staged else []
     return check_message(subject, in_project(files), 'this commit')
 
+def doc_programs(path):
+    """(line, program, output or None) for each block marked with the
+    language. The output is the next block, with nothing between."""
+    lines = open(path, encoding='utf-8').read().split('\n')
+    blocks, i = [], 0
+    while i < len(lines):
+        m = re.match(r'```(\S*)\s*$', lines[i])
+        if not m:
+            i += 1
+            continue
+        j = i + 1
+        while j < len(lines) and lines[j].rstrip() != '```':
+            j += 1
+        blocks.append((m.group(1), ''.join(l + '\n' for l in lines[i + 1:j]), i, j))
+        i = j + 1
+    out = []
+    for k, (mark, body, start, end) in enumerate(blocks):
+        if mark == EXT.lstrip('.'):
+            after = blocks[k + 1] if k + 1 < len(blocks) else None
+            joined = after and after[0] == 'output' and not any(l.strip() for l in lines[end + 1:after[2]])
+            out.append((start + 1, body, after[1] if joined else None))
+    return out
+
+def check_docs():
+    bad, files = [], []
+    for doc in ['docs/LANGUAGE.md'] + sorted(glob.glob('docs/guide/*.md')):
+        for line, program, output in doc_programs(doc) if os.path.exists(doc) else []:
+            if output is None:
+                bad.append(f'{doc}:{line}: a program with no output block after it')
+                continue
+            base = f'build/docs/{os.path.basename(doc)[:-3]}-{line}'
+            os.makedirs('build/docs', exist_ok=True)
+            open(base + EXT, 'w', encoding='utf-8').write(program)
+            open(base + '.expected', 'w', encoding='utf-8').write(output)
+            files.append(base + EXT)
+    if files:
+        r = subprocess.run(['./t/run.sh', *files], capture_output=True, text=True)
+        if r.returncode != 0:
+            bad.append('docs: a program (its name is the document and the line) does not print what the document says\n' + r.stdout + r.stderr)
+    print(f'docs: {len(files)} programs run')
+    return bad
+
+STATES = ['built', 'begun', 'proposed', 'next', 'outlined']
+
+def check_steps():
+    text = open('docs/PLAN.md', encoding='utf-8').read() if os.path.exists('docs/PLAN.md') else ''
+    m = re.search(r'^## Where the steps stand\n(.*?)(?=^## |\Z)', text, re.S | re.M)
+    if not m:
+        return []
+    bad, state = [], {}
+    for line in m.group(1).splitlines():
+        if not line.startswith('|') or re.match(r'\|\s*(Step\s*\||:?-)', line):
+            continue
+        # A pipe inside a code span isn't a cell's end.
+        cells = [c.strip() for c in re.sub(r'`[^`]*`', lambda c: c.group(0).replace('|', ' '), line).strip().strip('|').split('|')]
+        key, st = cells[0].strip('`'), cells[-1].strip('*').lower()
+        if not re.fullmatch(r'\d+[a-z]?', key):
+            bad.append(f'docs/PLAN.md: the step table has a row whose step is {key!r}')
+        elif st not in STATES:
+            bad.append(f'docs/PLAN.md: step {key} is {st!r}, not one of {", ".join(STATES)}')
+        elif key in state:
+            bad.append(f'docs/PLAN.md: step {key} has two rows')
+        state.setdefault(key, st)
+    nexts = [k for k, st in state.items() if st == 'next']
+    if len(nexts) > 1:
+        bad.append(f'docs/PLAN.md: steps {", ".join(nexts)} are all next; one is')
+    said = re.search(r'\*\*Next:\*\*(.*?)(?=\n\n|\Z)', open('CLAUDE.md', encoding='utf-8').read(), re.S) if os.path.exists('CLAUDE.md') else None
+    named = re.findall(r'\bstep (\d+[a-z]?)\b', said.group(1)) if said and '[fill:' not in said.group(1) else None
+    if named is not None and named[:1] != nexts[:1]:
+        bad.append(f'CLAUDE.md: **Next:** names {"step " + named[0] if named else "no step"}, and docs/PLAN.md has {"step " + nexts[0] if nexts else "none"} as next')
+    print(f'steps: ' + ', '.join(f'{list(state.values()).count(s)} {s}' for s in STATES if s in state.values()))
+    return bad
+
+def check_handoff(most):
+    size = os.path.getsize('CLAUDE.md') if os.path.exists('CLAUDE.md') else 0
+    if size > most:
+        return [f'CLAUDE.md is {size} bytes, over {most}: every session loads it. Move the account of what was done to docs/STATUS-LOG.md']
+    return []
+
 def count_wanted():
     if os.path.isdir('wanted'):
-        left = [os.path.basename(p)[:-len(EXT)] for p in sorted(glob.glob(f'wanted/*{EXT}'))]
+        # One that library.py took may be a task still, with nothing written.
+        left = sorted({os.path.splitext(os.path.basename(p))[0] for p in glob.glob('wanted/*')} - {'README'})
         print(f'wanted: {len(left)} programs don\'t run yet' + (f': {", ".join(left)}' if left else ''))
 
 def count_blanks():
@@ -185,7 +280,7 @@ def report(what, bad):
     print(f'{what}: {len(bad)} failed')
     sys.exit(1 if bad else 0)
 
-def main(argv, root, ext, impl, test_dirs=None, own=None):
+def main(argv, root, ext, impl, test_dirs=None, own=None, handoff=20000):
     global ROOT, EXT, IMPL, TEST_DIRS
     ROOT, EXT, IMPL = os.path.abspath(root), ext, tuple(impl)
     TEST_DIRS = test_dirs or TEST_DIRS
@@ -195,7 +290,8 @@ def main(argv, root, ext, impl, test_dirs=None, own=None):
         report(what, check_commit_msg(argv[1], '--staged' in argv))
     os.chdir(ROOT)
     shared = {'models': lambda: check_models('--write' in argv), 'tests': check_tests,
-              'referee': check_referee, 'shared': sync.check}
+              'referee': check_referee, 'docs': check_docs, 'steps': check_steps,
+              'handoff': lambda: check_handoff(handoff), 'index': index.check, 'shared': sync.check}
     taken = set(own) & (set(shared) | {'commits', 'commit-msg', 'all'})
     if taken:
         sys.exit(f'checks: a shared check has that name already: {", ".join(sorted(taken))}')
@@ -206,6 +302,7 @@ def main(argv, root, ext, impl, test_dirs=None, own=None):
         bad = [b for check in [*shared.values(), *own.values()] for b in check()]
         count_wanted()
         count_blanks()
+        sync.notice()
     elif what in shared or what in own:
         bad = {**shared, **own}[what]()
     else:

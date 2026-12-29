@@ -9,7 +9,9 @@ item, propose options before building.
 ## Where the steps stand
 
 A state is one of **built**, **begun**, **proposed**, **next** or
-**outlined**. This table is the one place that says so.
+**outlined**, and one step at most is **next**. This table is the one
+place that says so; `make checks` holds `CLAUDE.md`'s **Next:** to it, and
+`make decisions` draws it.
 
 | Step | What | State |
 |---|---|---|

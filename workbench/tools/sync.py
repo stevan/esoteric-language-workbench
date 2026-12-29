@@ -19,6 +19,12 @@ In a clone of the workbench itself:
     python3 workbench/tools/sync.py start DIR
         install, and the starting files (start/) that DIR doesn't have.
         It never overwrites a file.
+    python3 workbench/tools/sync.py collect PROJECT [PART ...]
+        Bring in what a project offers: the files of its to-workbench/,
+        laid out as they'd be in workbench/. PROJECT is a directory or a
+        repository's address, and PART is where the wanted ones start
+        (`library/traps`). Nothing in them is run, and nothing is
+        committed: `git diff` shows what came, for a person to review.
 
 workbench/MANIFEST says where a project's copy came from, at which
 commit, and what each file's bytes were. The workbench's own folder has
@@ -36,6 +42,7 @@ import tempfile
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = 'https://github.com/stevan/esoteric-language-workbench'
 FOLDER = 'workbench'
+OFFER = 'to-workbench'
 MANIFEST = 'MANIFEST'
 
 
@@ -101,10 +108,58 @@ def check(folder=HERE):
         return [f'{FOLDER}/{MANIFEST} is missing, so nothing says what the shared files should be; '
                 f'`python3 {FOLDER}/tools/sync.py update --force` puts them back']
     head, listed = found
-    bad = [f'{FOLDER}/{e}; a shared file is the workbench\'s: keep the change in a file of your own, '
-           f'or make it there and update' for e in edits(folder, listed)]
+    bad = [f'{FOLDER}/{e}; a shared file is the workbench\'s: if every project would want the change, move it '
+           f'to {OFFER}/, and if not, to a file of your own' for e in edits(folder, listed)]
     print(f'shared: {len(listed)} files from {head["from"]} at {head["commit"][:10]}')
     return bad
+
+
+def offered(project):
+    """({path: 'new', 'changed' or 'same'}) of a project's to-workbench/,
+    against the shared folder beside it or, in collect, this one."""
+    folder = os.path.join(project, OFFER)
+    out = {}
+    for p in files_in(folder) if os.path.isdir(folder) else []:
+        mine = os.path.join(HERE, p)
+        out[p] = 'new' if not os.path.exists(mine) else 'same' if digest(mine) == digest(os.path.join(folder, p)) else 'changed'
+    return out
+
+
+def notice(project='.'):
+    """What checks.py says of it; never a failure."""
+    found = offered(project)
+    waiting = [p for p, how in found.items() if how != 'same']
+    done = [p for p, how in found.items() if how == 'same']
+    if waiting:
+        print(f'{OFFER}/: {len(waiting)} files to send back')
+    if done:
+        print(f'{OFFER}/: in the workbench now, and can go: {", ".join(done)}')
+
+
+def collect(a):
+    if not is_source(HERE):
+        sys.exit('sync: run this from a clone of the workbench')
+    with tempfile.TemporaryDirectory() as tree:
+        project = a.project
+        if not os.path.isdir(project):
+            git('init', '-q', tree)
+            git('fetch', '-q', '--depth', '1', project, 'HEAD', cwd=tree)
+            git('checkout', '-q', 'FETCH_HEAD', cwd=tree)
+            project = tree
+        found = {p: how for p, how in offered(project).items() if not a.part or any(p.startswith(x) for x in a.part)}
+        for p in found:
+            # A link could bring in a file from anywhere on this machine.
+            path = os.path.join(project, OFFER, p)
+            if os.path.realpath(path) != os.path.join(os.path.realpath(project), OFFER, p):
+                sys.exit(f'sync: {OFFER}/{p} is a link; nothing was brought in')
+        for p, how in found.items():
+            print(f'  {how:8}{p}')
+            if how != 'same':
+                os.makedirs(os.path.dirname(os.path.join(HERE, p)), exist_ok=True)
+                shutil.copyfile(os.path.join(project, OFFER, p), os.path.join(HERE, p))
+    n = sum(how != 'same' for how in found.values())
+    print(f'{n} files brought into {FOLDER}/. Read them, run `make test`, and say in the commit where they came from.' if n
+          else f'nothing new in {a.project}/{OFFER}/')
 
 
 def git(*args, cwd=None):
@@ -191,6 +246,9 @@ def main():
     p.add_argument('--force', action='store_true')
     for name in ('install', 'start'):
         sub.add_parser(name).add_argument('dir')
+    p = sub.add_parser('collect')
+    p.add_argument('project')
+    p.add_argument('part', nargs='*')
     a = parser.parse_args()
     if a.what == 'check':
         bad = check()
@@ -199,6 +257,8 @@ def main():
         sys.exit(1 if bad else 0)
     elif a.what == 'update':
         update(a)
+    elif a.what == 'collect':
+        collect(a)
     else:
         install(a, starting=a.what == 'start')
 

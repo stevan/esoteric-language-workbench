@@ -18,7 +18,7 @@ a64-slight, curly and rs-slight.
 **Not settled:** what the workbench is for: languages, or also migrating
 legacy code. Everything below on that is my proposal.
 
-**Done:** steps 1 and 2 of the order of work, and the update command of
+**Done:** steps 1 to 3 of the order of work, and the update command of
 step 5. So "The picture" and "The branches" describe how it was before,
 and paths there are as they were then.
 
@@ -314,6 +314,21 @@ closes nothing off.
 languages. Each language wrote its own compiler or interpreter, and what
 carried over was the process and the tools.
 
+## The library (built)
+
+Stevan's idea of 29 December 2026: a collection of example programs, each
+with what it exercises, and background files grown into a database of prior
+art, with projects sending back improvements. It's in
+[`workbench/library/`](../workbench/library/README.md), and W10 and W11 in
+[`DECISIONS.md`](DECISIONS.md) say why it has the shape it has.
+
+It started small: ten programs, ten pages of prior art and six traps. The
+redo of rs-slight will say whether the shape is right. What to look for:
+
+- Did anyone take a program from it into `wanted/`?
+- Did a trap stop a bug, or was it read after?
+- Did anything come back?
+
 ## The branches
 
 Apart from `main` and the one this is on, there are 47. All could go
@@ -341,7 +356,7 @@ Each step leaves `make test` passing.
    Tag and remove branches.
 2. **Separate (done).** Move files into `workbench/`, `start/`, `example/`
    and `lab/`. The calculator's tests then test the shared tools.
-3. **Harvest.** With W7 and W8 in place, take the general parts of curly's checks, index and
+3. **Harvest (done).** With W7 and W8 in place, take the general parts of curly's checks, index and
    browser, SMOL's documentation check, and the traps from all of them.
 4. **Rewrite.** `process.md` corrected by the evidence above, `models.md`
    cut to a page, a README for the new shape.

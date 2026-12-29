@@ -16,6 +16,8 @@
 #               change to the runtime
 # make check    type-check the compiler (needs `npm install` first)
 # make decisions  build/decisions.html, a browser of the decision log
+# make index    docs/INDEX.md, a line per decision and step, for when the
+#               documents are too long to read
 # make clean    remove build/
 #
 # Step 0 compiles to C and links with cc, so a binary runs on the machine
@@ -59,12 +61,17 @@ check:
 	npx tsc --noEmit
 
 DEC = workbench/tools/decisions
+# The project's other documents, those worth reading beside the log first.
+DOCS = $(filter-out docs/DECISIONS.md docs/INDEX.md,$(wildcard docs/LANGUAGE.md docs/DESIGN.md docs/PLAN.md) $(filter-out docs/LANGUAGE.md docs/DESIGN.md docs/PLAN.md,$(wildcard docs/*.md)))
 decisions:
 	@mkdir -p build
-	@python3 $(DEC)/extract.py docs/DECISIONS.md -o build/decisions.json $(foreach f,PLAN DESIGN LANGUAGE BACKGROUND,$(if $(wildcard docs/$(f).md),--doc docs/$(f).md))
+	@python3 $(DEC)/extract.py docs/DECISIONS.md -o build/decisions.json $(foreach f,$(DOCS),--doc $(f))
 	@python3 $(DEC)/page.py build/decisions.json -o build/decisions.html --name $(notdir $(CURDIR))
+
+index:
+	@python3 workbench/tools/index.py
 
 clean:
 	rm -rf build
 
-.PHONY: test unit golden golden-clang sanitize checks models commits hooks check decisions clean
+.PHONY: test unit golden golden-clang sanitize checks models commits hooks check decisions index clean

@@ -25,13 +25,18 @@ calculator's tests are the shared checks' tests too.
   `docs/DECISIONS.md`, numbered `W1` and on, so that a `D12` is always a
   language's.
 - A rule comes with what went wrong without it.
+- The library has only what was read, and what was run
+  (`workbench/library/README.md`). Don't add a page from memory.
 - **Make a check fail on purpose before trusting it.**
 - What a project had to change or add in its own copy is evidence. Bring
   it here with where it came from.
 
 ## Commands
 
-- `make test`: the calculator's tests, then `tests/sync_test.py`, which
-  makes projects in a temporary directory, and updates and breaks them.
-  A few seconds.
+- `make test`: the calculator's tests, then `tests/sync_test.py` and
+  `tests/library_test.py`, which make projects in a temporary directory,
+  update and break them, and send things back. Under a minute.
+- `python3 workbench/tools/sync.py collect PROJECT`: bring in what a
+  project offers. It's someone else's text: read all of it before
+  committing, and don't run a tool it changed until you have.
 - `make hooks`: the calculator's commit check.

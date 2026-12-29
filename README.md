@@ -81,8 +81,8 @@ python3 workbench/tools/sync.py collect ../my-language
 - [`example/calculator/`](example/calculator/): the method, worked, on a
   small language.
 - [`lab/README.md`](lab/README.md): the experiments and what they found.
-- [`docs/SKETCH.md`](docs/SKETCH.md): where this is going, and the
-  evidence for it.
+- [`docs/SKETCH.md`](docs/SKETCH.md): what it's for, what has held
+  up, what's still a guess, and what's next.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): what's been decided about the
   workbench itself.
 

@@ -193,6 +193,23 @@ joined does too: 300,000 of them, 125 MB and 75 MB. On the other side,
 names made while running are collected here and not in the first, where
 300,000 turns of `code/parse` take 92 MB against 2.6.
 
+### The library
+
+`docs/SKETCH.md` had three questions about it, for this round to answer:
+
+- **Did anyone take a program from it into `wanted/`?** Four of the eleven,
+  and the planner took them. No builder added one, and D4 gave them no
+  reason to. The review used six of its tasks to show how narrow the result
+  was, which may be the better use of them.
+- **Did a trap stop a bug, or was it read after?** Two of the three that step
+  1 was told to read did. The third, `size-arithmetic`, was met again in
+  step 4, whose builder wasn't told to read it.
+- **Did anything come back?** One file of nine notes on the method, and
+  nothing for the library itself.
+
+Prior art wasn't used, which says little: this project had the first one's
+documents.
+
 ### Problems in rs-slight-2
 
 Each was run on both. Nothing there was changed. 1 to 4 are its own

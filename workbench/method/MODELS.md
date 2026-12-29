@@ -47,7 +47,9 @@ semantics, where the medium and small tiers did it too; see
 - A proposal: options, a recommendation, what each costs. This is where
   the person's decision is only as good as what they're shown.
 - Anything touching the core rule, the collector, the scheduler, the
-  calling convention, or a value's encoding.
+  calling convention, or a value's encoding. With an existing
+  implementation as the oracle, medium may build it and a large model
+  reads the diff. Never small: see "What the second rs-slight showed".
 - Writing a model in `t/models/`. The failure mode is a model that
   mirrors the implementation; it's hard to see and worth nothing.
   Read every model a smaller model writes as if it were the
@@ -73,6 +75,8 @@ semantics, where the medium and small tiers did it too; see
 
 **Small, where a check says when it's done:**
 
+- A builtin or library function that holds nothing between calls, in a
+  step whose traps are named.
 - Reruns and sweeps: `make models`, a seed sweep, the suite under a
   stress knob, and a report of what failed.
 - A rename or a mechanical edit across files, with the rule that each
@@ -132,7 +136,12 @@ what the last step was built with, so a pattern shows.
 ## Sub-agents
 
 The lead is large: it holds the step, the decisions and the judgement.
-It delegates:
+Medium can lead a plan that a large model wrote in detail, with an oracle
+for its answers, if a large model judges the result. Whoever leads runs a
+program before dismissing a report, and before asking the person to
+approve what one does.
+
+The lead delegates:
 
 - To medium: independent sub-steps whose tests are already written,
   in parallel, each with the files it may touch named. The lead reads
@@ -147,6 +156,23 @@ lead's check is the suite, not the summary. A sub-agent that reports
 "all tests pass" after editing an `.expected` has done the one thing the
 process forbids, and only `make checks` or a read of the diff catches
 it. Ask for the diff.
+
+## What the second rs-slight showed
+
+One run, in December 2026: a large model's plan, led by Sonnet, with three
+steps built by Sonnet and two by Haiku, and the first rs-slight as the
+oracle ([its record](https://github.com/stevan/esoteric-language-workbench/tree/main/lab/rs-slight)).
+
+- Every step passed its tests. Haiku's two, which touched the collector
+  and the scheduler, left four of the seven faults found afterwards, and
+  one more that was sent back. All were things no test asked: what grows,
+  how the cost grows, whether a size is checked first. The models had
+  different steps, so that's a count and not a rate.
+- **Compare cost by every request, not by the Agent tool's figure**, which
+  is about the size of the context at the end. By that figure a Haiku step
+  took 1.3 times a Sonnet one. By every request it was 8.7 and 16.6
+  million tokens against 3.9 to 5.8. A small model that takes more turns
+  can cost more.
 
 ## Effort
 

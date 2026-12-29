@@ -29,6 +29,27 @@ one there, as a task with nothing written yet:
 python3 workbench/tools/library.py take word-count
 ```
 
+**Pick them for how they differ.** A plan builds what its wanted programs
+use, so what none of them uses isn't there. The second rs-slight ran all
+eleven of its own and had no `and`, `or`, `/`, `>=` or `nth`. These are the
+everyday things a set should need between them, and tasks that need each:
+
+| | |
+|---|---|
+| And, or, at least, not the same | `grades`, `calendar`, `noughts-and-crosses` |
+| Division, decimals, rounding | `grades`, `measurements`, `sales-report` |
+| Whole division and remainder | `calendar`, `rpn` |
+| Sums, the largest, the smallest | `grades`, `columns` |
+| The nth item, and changing or removing it | `noughts-and-crosses`, `to-do` |
+| Every, any, whether an item is there | `noughts-and-crosses`, `settings` |
+| Sorting | `measurements`, `word-count`, `sales-report` |
+| Maps, with a default | `settings`, `word-count` |
+| Splitting, trimming, searching text | `settings`, `find-text`, `access-log` |
+| Padding and repeating text | `columns`, `run-lengths` |
+| Telling a number from other text | `measurements`, `run-lengths` |
+| Files | `to-do`, `log-append` |
+| Errors that don't stop the program | `rpn`, `transfers` |
+
 `output` was worked out by `python.py`, which was written from the task and
 nothing else, and agreed with at least one other language. So it's an
 independent answer for a new one.

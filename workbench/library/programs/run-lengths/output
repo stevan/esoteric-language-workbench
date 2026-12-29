@@ -1,0 +1,10 @@
+pack aaab -> 3a1b
+pack hello  there -> 1h1e2l1o2 1t1h1e1r1e
+pack zzzzzzzzzzzz! -> 12z1!
+unpack 3a1b -> aaab
+unpack 12z1! -> zzzzzzzzzzzz!
+unpack abc -> not packed
+unpack 3a2 -> not packed
+unpack 0a1b -> not packed
+unpack 1  2x -> not packed
+unpack 1 2-10+ ->  --++++++++++

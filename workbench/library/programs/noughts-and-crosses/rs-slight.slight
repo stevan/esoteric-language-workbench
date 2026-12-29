@@ -1,0 +1,43 @@
+(define lines '((0 1 2) (3 4 5) (6 7 8) (0 3 6) (1 4 7) (2 5 8) (0 4 8) (2 4 6)))
+
+(defun every? (f items)
+    (or (nil? items) (and (f (car items)) (every? f (cdr items)))))
+
+(defun any? (f items)
+    (and (not (nil? items)) (or (f (car items)) (any? f (cdr items)))))
+
+(defun put (i x items)
+    (if (== i 0) (cons x (cdr items))
+        (cons (car items) (put (dec i) x (cdr items)))))
+
+(defun wins? (who board)
+    (any? (lambda (line) (every? (lambda (s) (== (nth s board) who)) line)) lines))
+
+(defun full? (board) (not (member? "." board)))
+
+(defun show (board result)
+    (print (str/join "" (take 3 board)))
+    (print (str/join "" (take 3 (skip 3 board))))
+    (print (str/join "" (skip 6 board)))
+    (print result "\n"))
+
+;; n is the number of the next move, who has it, and other had the last.
+(defun play (moves n who other board)
+    (let won (wins? other board))
+    (if (nil? moves)
+        (show board (cond (won (concat other " wins")) ((full? board) "a draw") (#true "not finished")))
+        (do
+            (let move (car moves))
+            (cond
+                ((or won (full? board)) (show board (concat "move " n ": the game is over")))
+                ((or (< move 1) (> move 9)) (show board (concat "move " n ": " move " is not a square")))
+                ((!= (nth (dec move) board) ".") (show board (concat "move " n ": " move " is taken")))
+                (#true (play (cdr moves) (inc n) other who (put (dec move) who board)))))))
+
+(defun go ()
+    (let line (io/read-line))
+    (when (not (nil? line))
+        (play (map code/parse (str/split line " ")) 1 "X" "O" (map (lambda (i) ".") (range 1 9 1)))
+        (go)))
+
+(proc/run go)

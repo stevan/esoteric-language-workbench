@@ -10,7 +10,7 @@ they led to in [`MODELS.md`](../workbench/method/MODELS.md).
 | The same on a local model | [`local/`](local/README.md) |
 | An interpreter instead of a compiler | [`interpreter/`](interpreter/README.md) |
 | An agent designing a language alone | [`designer/`](designer/README.md) |
-| rs-slight built again, led by a medium model and built by medium and small ones | [`rs-slight/`](rs-slight/README.md), ready to run |
+| rs-slight built again, led by a medium model and built by medium and small ones | [`rs-slight/`](rs-slight/README.md) |
 
 This directory was `exp/` until 29 December 2026; older commits and tags
 have it under that name.

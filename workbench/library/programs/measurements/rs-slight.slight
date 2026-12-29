@@ -1,0 +1,50 @@
+(define digits (str/split "0123456789" ""))
+
+(defun every? (f items)
+    (or (nil? items) (and (f (car items)) (every? f (cdr items)))))
+
+(defun digits? (s)
+    (and (!= s "") (every? (lambda (c) (member? c digits)) (str/split s ""))))
+
+(defun number? (s)
+    (if (str/starts-with s "-") (number? (str/sub s 1 (str/len s)))
+        (match (str/split s ".")
+            ((whole) (digits? whole))
+            ((whole part) (and (digits? whole) (digits? part)))
+            (_ #false))))
+
+(defun trim (s)
+    (cond
+        ((str/starts-with s " ") (trim (str/sub s 1 (str/len s))))
+        ((str/ends-with s " ") (trim (str/sub s 0 (dec (str/len s)))))
+        (#true s)))
+
+(defun insert (x sorted)
+    (if (or (nil? sorted) (<= x (car sorted))) (cons x sorted)
+        (cons (car sorted) (insert x (cdr sorted)))))
+
+(defun two-places (x)
+    (let hundredths (round (* (abs x) 100)))
+    (concat (if (< x 0) "-" "") (trunc (/ hundredths 100)) "." (str/format-num (% hundredths 100) 2 "0")))
+
+(defun show (name x)
+    (print (str/pad-end name 10 " ") (str/pad-start (two-places x) 8 " ")))
+
+(defun report (numbers skipped)
+    (let n (length numbers))
+    (let mean (/ (sum numbers) n))
+    (print n " measurements, " skipped " lines skipped")
+    (show "smallest" (car numbers))
+    (show "largest" (nth (dec n) numbers))
+    (show "mean" mean)
+    (show "median" (/ (+ (nth (trunc (/ (dec n) 2)) numbers) (nth (trunc (/ n 2)) numbers)) 2))
+    (show "deviation" (sqrt (/ (sum (map (lambda (x) (pow (- x mean) 2)) numbers)) n))))
+
+(defun go (numbers skipped)
+    (let line (io/read-line))
+    (cond
+        ((nil? line) (report numbers skipped))
+        ((number? (trim line)) (go (insert (code/parse (trim line)) numbers) skipped))
+        (#true (go numbers (inc skipped)))))
+
+(proc/run (lambda () (go () 0)))

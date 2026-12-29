@@ -47,12 +47,37 @@ def says(slight, path):
     return r.stdout.decode(errors='replace') + (f'exit: {r.returncode}\n' if r.returncode else '')
 
 
-def best(slight, path):
-    """(seconds, KB), in a child of its own, so that the KB are this one's."""
-    code = ('import resource,subprocess,sys,time\nb=9e9\nfor i in range(5):\n t=time.time()\n subprocess.run(sys.argv[1:],stdout=subprocess.DEVNULL)\n b=min(b,time.time()-t)\n'
-            'k=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss\nprint(b, k//1024 if sys.platform=="darwin" else k)')
-    b, k = subprocess.run([sys.executable, '-c', code, slight, path], capture_output=True, text=True).stdout.split()
-    return float(b), int(k)
+# Python can't weigh a small program: a child's peak starts from what its
+# parent held when it became the program, and Python holds 13 MB. So a
+# process that holds almost nothing starts it.
+WEIGH = r'''
+#include <stdio.h>
+#include <sys/resource.h>
+#include <sys/wait.h>
+#include <unistd.h>
+int main(int argc, char **argv) {
+    struct rusage used;
+    int status;
+    pid_t child = fork();
+    if (child == 0) { execv(argv[1], argv + 1); _exit(127); }
+    if (child < 0 || wait4(child, &status, 0, &used) < 0) return 1;
+    fprintf(stderr, "\n%ld", (long)used.ru_maxrss);
+    return WIFEXITED(status) ? WEXITSTATUS(status) : 1;
+}
+'''
+
+
+def best(weigh, slight, path):
+    """(seconds, KB): the quickest of five, and the most memory of any."""
+    seconds, most = 9e9, 0
+    for _ in range(5):
+        t = time.time()
+        r = subprocess.run([weigh, slight, path], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=60)
+        seconds = min(seconds, time.time() - t)
+        if r.returncode != 0:
+            sys.exit(f'judge: {slight} {path} failed: {r.stderr}')
+        most = max(most, int(r.stderr.split()[-1]))
+    return seconds, most // 1024 if sys.platform == 'darwin' else most
 
 
 def main(build):
@@ -69,11 +94,13 @@ def main(build):
             if a != b:
                 bad += 1
                 print(f'  first: {a[:300]!r}\n  this:  {b[:300]!r}')
+        weigh = os.path.join(tmp, 'weigh')
+        subprocess.run(['cc', '-x', 'c', '-O', '-o', weigh, '-'], input=WEIGH, text=True, check=True)
         fib = os.path.join(tmp, 'fib.slight')
         with open(fib, 'w', encoding='utf-8') as f:
             f.write('(defun fib (n) (if (< n 2) n (+ (fib (- n 1)) (fib (- n 2)))))\n(print (fib 25))\n')
         for name, path in (('fib', fib), ('ring', os.path.join(HERE, 'base', 'wanted', 'ring.slight'))):
-            (t1, m1), (t2, m2) = best(old, path), best(new, path)
+            (t1, m1), (t2, m2) = best(weigh, old, path), best(weigh, new, path)
             print(f'{name}: {t2:.3f} s and {m2} KB; the first one, {t1:.3f} s and {m1} KB')
     print(f'{len(PROBES)} probes, {bad} failed')
     return 1 if bad else 0

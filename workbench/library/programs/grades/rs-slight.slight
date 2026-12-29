@@ -1,0 +1,40 @@
+(defun one-place (x)
+    (let tenths (round (* x 10)))
+    (concat (trunc (/ tenths 10)) "." (% tenths 10)))
+
+(defun largest (items) (list/foldl (car items) max (cdr items)))
+(defun smallest (items) (list/foldl (car items) min (cdr items)))
+
+(defun grade (average)
+    (cond
+        ((>= average 90) "A")
+        ((>= average 80) "B")
+        ((>= average 70) "C")
+        ((>= average 60) "D")
+        (#true "F")))
+
+(defun mark (name scores)
+    (let average (/ (sum scores) (length scores)))
+    (let ok (and (!= (grade average) "F") (>= (smallest scores) 40)))
+    (print (str/pad-end name 6 " ") (str/pad-start (one-place average) 6 " ")
+        (str/format-num (smallest scores) 4) (str/format-num (largest scores) 4)
+        " " (grade average) (if ok " pass" " fail"))
+    (list average ok))
+
+(defun go (best top passed everyone)
+    (let line (io/read-line))
+    (if (nil? line)
+        (print "best: " best "\n" passed " of " everyone " passed")
+        (do
+            (let parts (str/split line ":"))
+            (let scores (map code/parse (filter (lambda (s) (!= s "")) (str/split (cadr parts) " "))))
+            (if (nil? scores)
+                (do
+                    (print (str/pad-end (car parts) 6 " ") "no scores")
+                    (go best top passed (inc everyone)))
+                (match (mark (car parts) scores)
+                    ((average ok)
+                        (go (if (> average top) (car parts) best) (max average top)
+                            (if ok (inc passed) passed) (inc everyone))))))))
+
+(proc/run (lambda () (go "" -1 0 0)))

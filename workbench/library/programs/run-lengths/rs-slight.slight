@@ -1,0 +1,32 @@
+(define digits (str/split "0123456789" ""))
+
+(defun pack (chars run n done)
+    (cond
+        ((nil? chars) (concat done n run))
+        ((== (car chars) run) (pack (cdr chars) run (inc n) done))
+        (#true (pack (cdr chars) (car chars) 1 (concat done n run)))))
+
+;; n is the number being read, as text.
+(defun unpack (chars n done)
+    (match chars
+        (() (if (and (== n "") (!= done "")) done "not packed"))
+        ((c ...rest)
+            (cond
+                ((and (member? c digits) (or (!= c "0") (!= n ""))) (unpack rest (concat n c) done))
+                ((or (== n "") (== c "0")) "not packed")
+                (#true (unpack rest "" (concat done (str/repeat c (code/parse n)))))))))
+
+(defun result (line)
+    (if (str/starts-with line "pack ")
+        (do
+            (let chars (str/split (str/sub line 5 (str/len line)) ""))
+            (pack (cdr chars) (car chars) 1 ""))
+        (unpack (str/split (str/sub line 7 (str/len line)) "") "" "")))
+
+(defun go ()
+    (let line (io/read-line))
+    (when (not (nil? line))
+        (print line " -> " (result line))
+        (go)))
+
+(proc/run go)

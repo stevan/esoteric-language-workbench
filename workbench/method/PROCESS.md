@@ -24,8 +24,10 @@ this:
 
 1. **Propose.** The agent writes what the step would do, and where it
    touches semantics, a form, a builtin, or anything marked **(open)**,
-   gives options and a recommendation. A proposal is a few paragraphs
-   in `PLAN.md`, or a message; the record goes in `DECISIONS.md`.
+   gives options and a recommendation. It says which wanted programs the
+   step gets running, and which ordinary ones it stops. It asks the
+   person at most three questions. A proposal is a few paragraphs in
+   `PLAN.md`, or a message; the record goes in `DECISIONS.md`.
 2. **Decide.** The person picks. What was picked, why, and what was
    turned down become a `Dn` entry, attributed *(User)*. A default the
    agent took without discussion is attributed *(default)* and is fair
@@ -47,6 +49,50 @@ stopped.
 
 ## The rules, and why
 
+### Something has to speak for the programmer
+
+Most of the rules below ask whether the language is right. None of them
+asks whether anyone could use it, and a process made only of those drifts
+one way.
+
+curly showed it. It's a subset of Perl held to perl itself, and by early
+December it had 4,393 golden tests, and more than 2,000 programs written by
+other people on which it never printed a wrong answer. It also refused
+`split` on a separator held in a variable, `use constant`, `List::Util`
+and `$1`, and it faulted when a sub that appends a line to a log file was
+called twice. It had a type system with narrowing by flow, and no `sum`.
+No single decision was unreasonable. But "never print what perl doesn't",
+"cutting is always allowed", "examples bend" and reviewers asked to find a
+wrong answer all make refusing the cheap way out, and little pushed back.
+
+What did push back worked. For its example programs curly counted every
+change they had needed, and whether a Perl programmer would resent it. The
+worst ones were taken into the language within days. But the programs were
+written by authors who already knew what to avoid, the count came after
+the building, and it didn't choose what came next. Nobody had written down
+the log file.
+
+So a project has a directory, `wanted/`: ordinary programs the person
+wants to be able to write, as they'd want to write them, chosen before
+step 0. They have four uses:
+
+- **They choose the next step**: the one that gets the most of them
+  running.
+- **They price a refusal.** Refusing or faulting on something says which
+  ordinary program it affects and what its author writes instead. One
+  that stops a wanted program needs the person's word.
+- **They say what isn't worth chasing.** A case none of them meets is
+  parked, not perfected.
+- **They're a count anyone can read.** "Seven of ten run" tells the
+  person how the language is doing. A number of golden tests doesn't.
+
+A program moves to `examples/` when it runs as it was written, and is a
+test from then on. The designer experiment had this in small. Its second
+language, Ditto, began with six examples written before any code, and
+needing a workaround counted against the design. All six compiled the
+first time, unchanged. The first language had examples too, but none
+that could count against it, and it came out too strange to use.
+
 ### Golden tests from an independent source
 
 A golden test is a program and its expected output. The rule is that
@@ -54,6 +100,12 @@ expected output is **never copied from what the compiler printed**. It's
 worked out by hand, or by a model: a small Python (or Java, or anything)
 program that computes what the output must be from the language's
 definition, and is kept in `t/models/`.
+
+When the source is an existing implementation, say how far the promise
+goes. curly promised perl's output byte for byte, and ended up chasing
+when perl happens to close a file and how it happens to store a number.
+Match what a programmer relies on. Where the answer is an accident of how
+the other one was built, choose, and write it down.
 
 This is the rule the others lean on. An agent that writes a test by
 running the compiler and saving what came out has tested nothing; it has
@@ -119,20 +171,67 @@ stalls; an agent asked about nothing builds a language nobody wanted.
 Semantics is where a wrong default costs the most to undo, because
 programs and tests get written against it.
 
+Being asked can go wrong too. curly's types arrived as 34 decisions in
+two days, and most were answered "(a)". At that rate the person
+is approving, not designing. So a proposal asks at most three questions,
+the ones that change what programs mean, each shown as a short program
+and what it would do under each choice. The rest are listed as defaults.
+
+And when a feature's reason is a measurement, the measurement comes
+first. curly's types took the shape they did to buy speed, at a cost to
+the people who'd write them. Measured afterwards, the speed didn't need
+types.
+
 A proposal that's been agreed is also where the plan comes from: the
 proposal names its steps, and they go into `PLAN.md` as written.
 
-### Examples bend to the language
+### Ports bend to the language
 
-When an example program needs something the language doesn't have,
-change the example or drop it. Never add to the language to make an
-example pass.
+When a ported program needs something the language doesn't have,
+change the port or drop it. Never add to the language to make a port
+pass.
 
 This is "aggressively simple" made operational. The easy move, for an
 agent, is always to add: a builtin, a special case, a flag. Every port
 of an existing program will want something. This rule makes the
 addition a proposal (above) rather than a side effect of a port, and
 most of the time the example is better for the change.
+
+It has two limits. It isn't about wanted programs (above), which are what
+the language is for. And a bend is written down: the third time the same
+one is made, it isn't the program that's odd, and the cause is worth a
+proposal.
+
+### Small things stay small
+
+A change to what programs mean gets the whole loop: a proposal, a
+decision, and for a large one a review by someone who didn't write it. A
+fix that changes what no wanted program or example does, and overturns no
+decision, gets a test and a clear commit.
+
+With one weight for everything, corners cost what features cost, and there
+are always more corners. In two weeks curly had over 700 numbered traps
+and twice as much documentation as source, and its sessions kept getting
+lost in small details. Two rounds on a case that no wanted program meets
+is the signal to park it: one line, with the program that shows it, under
+"Parked" in `PLAN.md`.
+
+### Stepping back
+
+Every session sees its own step, and none sees the direction. Every five
+steps, or whenever the person feels lost, a session that built none of
+them is asked for an unbiased review. It:
+
+1. Writes ten or more ordinary programs, not taken from the tests, and
+   counts how many run as written.
+2. Says in plain words what the language can do now that it couldn't at
+   the last review, and what the steps between cost.
+3. Says which rules or decisions are causing the refusals it met.
+4. Says whether the next step is still the right one.
+
+It changes nothing. The person reads it and decides. A review like this
+is what found curly's drift, in one sitting, after two weeks in which
+every check was green.
 
 ### An independent implementation before calling it a bug
 
@@ -287,7 +386,7 @@ followed is the shape every such find should take:
 Everything above was worked out on a compiler, and almost all of it is
 about the language, not the implementation, so it holds for an
 interpreter as written: the golden tests and their models, the log,
-proposing before building, examples bending, the Status, the checks.
+proposing before building, ports bending, the Status, the checks.
 Ghuloum's rule holds with its first step reworded, and gets easier,
 with no code generator or linker in the way. What changes is where the
 independent checks come from. A compiler gets some independence for
@@ -341,7 +440,7 @@ program in a different host. An interpreter has to arrange it.
 - **Adding is cheap, so simplicity is guarded harder.** `eval`, a REPL
   and hot reload, which a compiled language turns down partly for their
   machinery (a64-slight's D6), are nearly free in an interpreter, and a
-  builtin is a line. Proposing before building and examples bending
+  builtin is a line. Proposing before building and ports bending
   carry all the weight: expect more proposals, not fewer.
 - **Interpreter first, compiler later.** An interpreter built this way
   is the "earlier interpreter" among the independent sources above, the
@@ -369,14 +468,24 @@ whatever Node's stack allowed.
 
 Commit message format beyond the `Dn`. Branch discipline (one branch, a
 PR every few dozen decisions, worked fine). Formal specification; the
-golden tests are the spec. Code review by another model; the tests
-caught more than the reviews did, and a review's findings were only
-worth anything once each was turned into a test (a64-slight's
-`docs/review-2026-11-02-plan.md` did exactly that).
+golden tests are the spec.
+
+Code review by another model was on this list, from a64-slight, where the
+tests caught more. curly changed that: a reader with perl to hand, asked
+to break a step, found hundreds of programs that would have printed the
+wrong thing, many before anything was built. It's a sharp tool, and it cuts one way. A reviewer asked only for
+wrong answers makes the language narrower with every find. Ask for both:
+what would be wrong, and what an ordinary programmer would want that this
+refuses.
 
 ## Signs it's working
 
 The suite grows every commit. A session can start cold and be
 productive in minutes. A question "why does it do X" has a `Dn` answer.
-Nothing in the language is there because an example wanted it. The
-person spends their time on proposals, not on debugging.
+More wanted programs run than did a week ago. The person spends their
+time on proposals, not on debugging, and could say in a sentence what the
+language does now that it didn't before.
+
+Signs it isn't: every check is green and the person feels lost. Sessions
+report on cases nobody would write. The documents grow faster than the
+language. The answers to proposals get shorter.

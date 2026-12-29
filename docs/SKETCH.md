@@ -100,6 +100,21 @@ Strata and Ditto exist only on branches here, as SMOL did until it moved.
    (Trailers may miss sub-agents.) `MODELS.md`, the longest document
    here, is so far untested advice.
 
+### What that missed
+
+*Added after a review of curly that Stevan asked for in December.* The
+list above and the one below count what curly's checks caught, and take
+that for success. The review looked at what the language can do, and found
+it correct and too narrow: it refused or faulted on ordinary Perl, and its
+type system had been built before anyone could `sum` a list. The rules
+that made it correct also made refusing the easy way out, and some of them
+came from here.
+
+So the 733 traps are evidence twice over: the review of a step works, and
+nothing said when to stop. The method now has something that speaks for
+the programmer ([W7 and W8](DECISIONS.md)). What's taken from curly below
+should come with that, and not before it.
+
 ### What curly invented and the workbench lacks
 
 - **An existing implementation as the oracle**, with test kinds for
@@ -326,7 +341,7 @@ Each step leaves `make test` passing.
    Tag and remove branches.
 2. **Separate (done).** Move files into `workbench/`, `start/`, `example/`
    and `lab/`. The calculator's tests then test the shared tools.
-3. **Harvest.** Take the general parts of curly's checks, index and
+3. **Harvest.** With W7 and W8 in place, take the general parts of curly's checks, index and
    browser, SMOL's documentation check, and the traps from all of them.
 4. **Rewrite.** `process.md` corrected by the evidence above, `models.md`
    cut to a page, a README for the new shape.

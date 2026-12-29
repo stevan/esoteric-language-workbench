@@ -41,9 +41,11 @@ Then, in `../my-language`:
 2. Decide what the language is for and where its right answers come from.
    Those are the first entries in `docs/DECISIONS.md`, and they're yours,
    not the agent's.
-3. Set `EXT` and `build` at the top of `t/run.sh`, and the same names in
+3. Write five to ten programs you'd want to write in it, in `wanted/`.
+   They're how you'll know whether it's useful.
+4. Set `EXT` and `build` at the top of `t/run.sh`, and the same names in
    `t/checks.py`.
-4. Build step 0, the smallest program that runs end to end. From then on
+5. Build step 0, the smallest program that runs end to end. From then on
    the loop in `workbench/method/PROCESS.md` runs.
 
 For a project that's already under way, this adds the shared folder and

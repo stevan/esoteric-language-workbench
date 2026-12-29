@@ -40,3 +40,22 @@ file, which is why the copy couldn't be updated.
 **W6. The runner, `t/run.sh`, isn't shared.** *(Default)* Every language
 has changed how a program is built and run. It starts from `start/`, with
 that part in one function at the top.
+
+**W7. The method says who speaks for the programmer: `wanted/`.** *(The
+agent's, on Stevan's asking that `start/CLAUDE.md` take a review of curly
+into account, 29 December 2026; his to overturn.)* The review found curly
+correct and too narrow: every rule pushed toward refusing, and none
+defended being useful. Several of those rules were this repository's, and
+`PROCESS.md` counted "nothing in the language is there because an example
+wanted it" as a sign of success. Now the person writes five to ten
+ordinary programs before step 0; they choose the next step, price a
+refusal, and say what isn't worth chasing. "Examples bend to the language"
+becomes a rule about ports. Rejected: dropping that rule, which does stop
+a language growing by accident; a corpus gathered by the agent, whose idea
+of an ordinary program is part of what's being checked.
+
+**W8. Small things stay small, the person gets three questions at a time,
+and every five steps an outsider steps back.** *(As W7.)* curly gave a
+corner case the same proposal, review and decision as a feature, and put
+34 decisions about types to Stevan in two days. The numbers, two rounds,
+three questions and five steps, are guesses to be corrected by use.

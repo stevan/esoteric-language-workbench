@@ -28,9 +28,13 @@ never from the implementation.** *(Default)* See
 `workbench/method/golden-tests.md`. `t/checks.py` enforces the half it
 can: a file a model writes is what the model writes now.
 
-**D2. Examples bend to the language.** *(Default)* When a port needs a
-feature, the example changes or is left out. Rejected: adding to the
-language to make a port pass.
+**D2. The programs in `wanted/` say whether the language is useful, and
+only the person changes one.** *(Default)* A step says which it gets
+running, and a refusal says what it costs an ordinary program. A port
+bends to the language instead, and the bend is noted; the third time the
+same one is made, its cause is worth a proposal. Rejected: every example
+bending, with nothing counted, which leaves nobody to speak for the
+programmer.
 
 **D3. A commit that touches the implementation names a decision or a plan
 step in its subject.** *(Default)* So a change is found from the log and

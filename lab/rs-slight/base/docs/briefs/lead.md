@@ -12,8 +12,8 @@ context for every turn after.
 ## Once, at the start
 
 Run `make checks`. It builds the oracle, which takes about a minute, and
-should end `all: 0 failed` with 11 wanted programs. Commit what's here as
-`The redo's base`.
+should end `all: 0 failed` with 11 wanted programs. If it doesn't, stop
+and tell the person.
 
 ## Each step
 

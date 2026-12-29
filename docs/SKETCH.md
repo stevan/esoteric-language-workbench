@@ -323,11 +323,22 @@ art, with projects sending back improvements. It's in
 [`DECISIONS.md`](DECISIONS.md) say why it has the shape it has.
 
 It started small: ten programs, ten pages of prior art and six traps. The
-redo of rs-slight will say whether the shape is right. What to look for:
+redo of rs-slight ([results](../lab/rs-slight/README.md#results)) was the
+first test of the shape.
 
-- Did anyone take a program from it into `wanted/`?
-- Did a trap stop a bug, or was it read after?
-- Did anything come back?
+- **Did anyone take a program from it into `wanted/`?** No. `wanted/` was
+  fixed by the plan. The step 6 reviewer wrote six of its tasks as
+  programs, and they found what the eleven wanted ones couldn't, but
+  nothing kept them.
+- **Did a trap stop a bug, or was it read after?** Read before: the plan
+  named three for step 1, D7 cites two, and no probe found those bugs. One
+  run can't say they'd have happened otherwise. `growing-memory` didn't
+  cover what did grow: results, class versions and closures.
+- **Did anything come back?** No page for the library, and no tool. One file
+  of notes about the method, kept in `lab/rs-slight/`.
+
+So a trap a plan names gets read. The programs and the sending back haven't
+been tested: nothing in a plan or a brief asks for either.
 
 ## The branches
 
@@ -362,8 +373,8 @@ Each step leaves `make test` passing.
    cut to a page, a README for the new shape.
 5. **Make it usable.** The update command and the check on shared files
    (done), and the first skills.
-6. **Prove it.** Redo rs-slight with it, light version first, and harvest.
-   Planned and ready to run: [`lab/rs-slight/`](../lab/rs-slight/README.md).
+6. **Prove it (done).** rs-slight redone with it:
+   [`lab/rs-slight/`](../lab/rs-slight/README.md#results).
 7. **Then try a small migration**, and see what the core really is.
 
 ## Questions still open

@@ -65,7 +65,7 @@ semantics, where the medium and small tiers did it too; see
   expected outputs exist or come from a model already written.
 - A new form or builtin that mirrors an existing one (a sixth operator
   beside five; a `bytes/` function beside its `str/` twin).
-- Porting an example, under "examples bend to the language": the agent
+- Porting an example, under "ports bend to the language": the agent
   must stop and report when the port wants a feature, not add one.
 - `LANGUAGE.md` and guide prose for a feature that's landed.
 - A prelude function with a sig and tests given.

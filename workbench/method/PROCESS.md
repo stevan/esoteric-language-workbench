@@ -386,7 +386,7 @@ followed is the shape every such find should take:
 Everything above was worked out on a compiler, and almost all of it is
 about the language, not the implementation, so it holds for an
 interpreter as written: the golden tests and their models, the log,
-proposing before building, examples bending, the Status, the checks.
+proposing before building, ports bending, the Status, the checks.
 Ghuloum's rule holds with its first step reworded, and gets easier,
 with no code generator or linker in the way. What changes is where the
 independent checks come from. A compiler gets some independence for
@@ -440,7 +440,7 @@ program in a different host. An interpreter has to arrange it.
 - **Adding is cheap, so simplicity is guarded harder.** `eval`, a REPL
   and hot reload, which a compiled language turns down partly for their
   machinery (a64-slight's D6), are nearly free in an interpreter, and a
-  builtin is a line. Proposing before building and examples bending
+  builtin is a line. Proposing before building and ports bending
   carry all the weight: expect more proposals, not fewer.
 - **Interpreter first, compiler later.** An interpreter built this way
   is the "earlier interpreter" among the independent sources above, the

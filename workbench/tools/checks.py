@@ -34,6 +34,8 @@ write.
             change. `commit-msg FILE [--staged]` checks one message, for
             the git hook that `make hooks` installs.
   shared    No file in workbench/ was edited here (sync.py).
+  wanted    Not a failure: how many of the programs the person wants
+            (wanted/, PROCESS.md) don't run yet.
   blanks    Not a failure: how many blanks, `[fill: ...]`, are left in
             the project's documents.
 """
@@ -163,6 +165,11 @@ def check_commit_msg(path, staged):
     files = subprocess.run(['git', 'diff', '--cached', '--name-only'], capture_output=True, text=True, check=True).stdout.splitlines() if staged else []
     return check_message(subject, in_project(files), 'this commit')
 
+def count_wanted():
+    if os.path.isdir('wanted'):
+        left = [os.path.basename(p)[:-len(EXT)] for p in sorted(glob.glob(f'wanted/*{EXT}'))]
+        print(f'wanted: {len(left)} programs don\'t run yet' + (f': {", ".join(left)}' if left else ''))
+
 def count_blanks():
     left = []
     for doc in ['CLAUDE.md', 'README.md'] + sorted(glob.glob('docs/*.md')):
@@ -197,6 +204,7 @@ def main(argv, root, ext, impl, test_dirs=None, own=None):
         bad = check_commits(argv[1] if len(argv) > 1 else 'origin/main..HEAD' if upstream else 'HEAD')
     elif what == 'all':
         bad = [b for check in [*shared.values(), *own.values()] for b in check()]
+        count_wanted()
         count_blanks()
     elif what in shared or what in own:
         bad = {**shared, **own}[what]()

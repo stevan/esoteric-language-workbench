@@ -5,7 +5,7 @@
 
 Each probe uses only what the plan has in scope, and must print what the
 first rs-slight prints. Then `ring` and `fib` are timed against it, the
-best of five, with the most memory each took.
+best of five, with the most memory each took (this needs `cc`).
 """
 
 import os
@@ -47,12 +47,47 @@ def says(slight, path):
     return r.stdout.decode(errors='replace') + (f'exit: {r.returncode}\n' if r.returncode else '')
 
 
-def best(slight, path):
-    """(seconds, KB), in a child of its own, so that the KB are this one's."""
-    code = ('import resource,subprocess,sys,time\nb=9e9\nfor i in range(5):\n t=time.time()\n subprocess.run(sys.argv[1:],stdout=subprocess.DEVNULL)\n b=min(b,time.time()-t)\n'
-            'k=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss\nprint(b, k//1024 if sys.platform=="darwin" else k)')
-    b, k = subprocess.run([sys.executable, '-c', code, slight, path], capture_output=True, text=True).stdout.split()
-    return float(b), int(k)
+# A child's ru_maxrss on Linux includes what its parent held when it was
+# started, so measured from Python nothing reads under Python's own 13 MB.
+# This parent holds about a megabyte.
+MEASURE = r'''
+#include <stdio.h>
+#include <sys/resource.h>
+#include <sys/wait.h>
+#include <unistd.h>
+int main(int argc, char **argv) {
+    struct rusage u;
+    int status;
+    pid_t pid = fork();
+    if (pid == 0) {
+        if (!freopen("/dev/null", "w", stdout)) _exit(127);
+        execv(argv[1], argv + 1);
+        _exit(127);
+    }
+    if (pid < 0 || wait4(pid, &status, 0, &u) < 0 || status) return 1;
+    printf("%ld\n", (long)u.ru_maxrss);
+    return 0;
+}
+'''
+
+
+def measurer(tmp):
+    src, exe = os.path.join(tmp, 'measure.c'), os.path.join(tmp, 'measure')
+    with open(src, 'w', encoding='utf-8') as f:
+        f.write(MEASURE)
+    subprocess.run(['cc', '-O2', '-o', exe, src], check=True)
+    return exe
+
+
+def best(measure, slight, path):
+    """(seconds, KB): the best time and the most memory of five runs."""
+    seconds, kb = [], []
+    for _ in range(5):
+        t = time.time()
+        r = subprocess.run([measure, slight, path], capture_output=True, text=True, check=True)
+        seconds.append(time.time() - t)
+        kb.append(int(r.stdout) // (1024 if sys.platform == 'darwin' else 1))
+    return min(seconds), max(kb)
 
 
 def main(build):
@@ -72,8 +107,9 @@ def main(build):
         fib = os.path.join(tmp, 'fib.slight')
         with open(fib, 'w', encoding='utf-8') as f:
             f.write('(defun fib (n) (if (< n 2) n (+ (fib (- n 1)) (fib (- n 2)))))\n(print (fib 25))\n')
+        measure = measurer(tmp)
         for name, path in (('fib', fib), ('ring', os.path.join(HERE, 'base', 'wanted', 'ring.slight'))):
-            (t1, m1), (t2, m2) = best(old, path), best(new, path)
+            (t1, m1), (t2, m2) = best(measure, old, path), best(measure, new, path)
             print(f'{name}: {t2:.3f} s and {m2} KB; the first one, {t1:.3f} s and {m1} KB')
     print(f'{len(PROBES)} probes, {bad} failed')
     return 1 if bad else 0

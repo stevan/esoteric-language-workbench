@@ -1,8 +1,20 @@
 # What the workbench could become
 
-A sketch for discussion, 29 December 2026. Nothing here is decided and
-nothing has been moved. It comes from reading this repository and its 49
-branches, a64-slight, curly and rs-slight.
+A sketch for discussion, 29 December 2026, updated with Stevan's first
+answers. It comes from reading this repository and its 49 branches,
+a64-slight, curly and rs-slight.
+
+**Settled so far**, by Stevan:
+
+- SMOL has its own repository, [stevan/smol](https://github.com/stevan/smol)
+  (done).
+- Copying the repository didn't work, and more use would mean more
+  divergence.
+- The model experiments are ongoing.
+
+**Not settled:** what the workbench is for (languages, or also migrating
+legacy code), and how a project should use it. Everything below on those
+two is my proposal.
 
 I read the process documents, instructions, history, checks and reviews
 closely. I searched the big logs (curly's documents alone are 2.3 MB)
@@ -29,9 +41,9 @@ And lessons only flow one way:
  a64-slight ──▶ workbench ──▶ curly        (476 commits of process growth)
                     │   ╲───▶ SMOL, Strata, Ditto   (on branches)
                     │
-                    └ ─ ─ ─ ▶ rs-slight    (no visible trace of it)
-
                     ◀── nothing has come back
+
+ a64-slight ─ ─ (read in the chat) ─ ─ ▶ rs-slight   (workbench not used)
 ```
 
 Those are the two problems to fix. The rest follows from them.
@@ -50,8 +62,8 @@ Those are the two problems to fix. The rest follows from them.
 | curly | Perl subset to C | perl itself, patched or translated where needed | 476 commits in 15 days, 4,393 golden tests |
 | rs-slight | Lisp interpreter in Rust | hand; each core test run again under collector stress | 66 commits in 4 days, 181 Rust tests plus tests in Slight |
 
-SMOL, Strata and Ditto exist only on branches here. `README.md` mentions
-none of them.
+Strata and Ditto exist only on branches here, as SMOL did until it moved.
+`README.md` mentions none of the three.
 
 ### What held everywhere it was used
 
@@ -104,10 +116,15 @@ five commits exist to renumber them.
 
 ### What rs-slight shows
 
-I found no trace of the workbench in its files or commit messages: no
-decision log, no plan of steps, no models, no referee. If it was used,
-it was in the conversation. So it is evidence about working *without*
-the written process, and it cuts both ways.
+It was built without the workbench. That wasn't a judgement on it: a
+conversation about ts-slight moved quickly from sketches to building the
+whole thing. Some of the ideas reached it through a64-slight, which the
+session was pointed at. Stevan plans to redo it with the workbench.
+
+So it is evidence about working *without* the written process, and it
+cuts both ways. It also says something about starting: the workbench has
+to be easy to pick up in the middle of a conversation, because that is
+when a project turns out to be one.
 
 **It did well**, quickly, and has things worth taking:
 
@@ -134,7 +151,7 @@ That table is the best argument I found for the workbench existing. No
 single language can build it, and it would have been worth reading on
 day one of rs-slight.
 
-### What copying the template was like
+### What copying was like
 
 - curly's first act was to bring the tree in "without the calculator".
   It still carries 29 files of this repository's experiments, which its
@@ -145,54 +162,136 @@ day one of rs-slight.
   Anyone starting an interpreter from main, as rs-slight did six weeks
   later, would not find it.
 
+What diverged is narrower than it looks. Compared with the original,
+curly's copy shows three different fates:
+
+| What was copied | What happened to it | So it should be |
+|---|---|---|
+| The method documents | One line changed | Shared, and never edited in the project |
+| The checks | The common ones barely changed, but for the referee's; 52 functions of curly's own were added in the same file | Shared, with the project's own checks in a file beside them |
+| `CLAUDE.md`, the decisions, the plan | Rewritten completely | Created once, then the project's |
+
 ## The sketch
 
-**One sentence:** the workbench is where what one language teaches is
-kept for the next one.
+**One sentence:** the workbench is where what one project teaches is kept
+for the next one.
 
 ```
   esoteric-language-workbench/
   ├── README.md      what this is, the picture, how to start
-  ├── method/        what we know            (read)
+  ├── method/        what we know                 (shared)
   │     process.md     the loop and its rules, short
   │     oracles.md     where right answers come from; pick one first
   │     shapes.md      compiler, interpreter, VM: what changes
-  │     traps.md       bugs that recur across languages
+  │     traps.md       bugs that recur across projects
   │     models.md      which model for what, one page
-  ├── kit/           what a new language gets (copied)
-  │     CLAUDE.md, docs/ skeletons, checks, runner, index, browser
-  ├── example/       the calculator, a complete language using the kit
-  └── lab/           experiments and their records (frozen)
+  ├── tools/         checks, index, decision browser   (shared)
+  ├── start/         CLAUDE.md and docs/ skeletons     (created once)
+  ├── example/       the calculator, a complete language using all this
+  └── lab/           the model experiments: records, briefs, judges
 
-          ┌────────── kit, method ──────────┐
-          ▼                                 │
-     a language ──── harvest: what changed, what broke ────▶ method, kit
+          ┌───────── method, tools: update ────────┐
+          ▼                                        │
+      a project ── harvest: what changed, what broke ──▶ method, tools
+          │                                        ▲
+          └──── real steps to experiment on ──▶ lab ┘
 ```
 
 Five ideas carry it:
 
-1. **Separate the three projects.** The kit has only blanks, the
-   calculator is a finished language, and the lab is history. A new
-   language copies `kit/` and nothing else.
+1. **Separate by who owns it.** Shared files are the workbench's. The
+   starting files become the project's. The calculator is a finished
+   language, and the lab is its own thing.
 2. **Choose the oracle first.** It is the decision that most shaped each
    project. From strongest to weakest: an existing implementation, a
    referee in another host, models, a stress run that must agree, and
    answers by hand.
-3. **Two weights.** A *light* kit is a short `CLAUDE.md`, a decision log,
-   the traps, an oracle and golden tests. The *full* kit adds plan steps,
-   proposal review, breakages, a fuzzer and the status table. rs-slight
-   suggests the full process isn't always wanted, and starting light
-   beats skipping it.
+3. **Two weights.** *Light* is a short `CLAUDE.md`, a decision log, the
+   traps, an oracle and golden tests. *Full* adds plan steps, proposal
+   review, breakages, a fuzzer and the status table. Light has to be
+   quick enough to add to a project already under way.
 4. **A size limit on the handoff.** `CLAUDE.md` gets a cap that a check
    enforces. History goes to a log that isn't loaded.
-5. **A harvest.** When a stretch of work on a language ends, one session
-   asks what it changed in its checks, what it got wrong, and what rule
-   it added, then brings that here. Each language records the kit version
-   it started from.
+5. **A harvest.** When a stretch of work ends, one session asks what the
+   project changed, what it got wrong and what rule it added, and opens a
+   pull request here. Lessons won't return unless something carries them.
 
-**What I'd leave out:** a framework, a package to install, or a
-generator for many host languages. Each language wrote its own compiler
-or interpreter, and what carried over was the process and the tools.
+### How a project would use it
+
+The shared files have to work in four places: a cloud session, a Mac,
+`make test`, and a git hook. That rules more out than I first thought.
+
+| Way | For | Against |
+|---|---|---|
+| Copy the repository | Simple | Tried. Nothing comes back, and it drifts |
+| Claude Code plugin | Commands like *propose* and *review*; updates | Its files aren't offered to `make` or a git hook. Cloud sessions don't pick up a marketplace that a repository declares; it has to be added to the claude.ai account |
+| Git submodule | An exact version, one source | Easy to get wrong, and an extra clone in every session |
+| **Shared folder, updated by a command** | Plain files, works in all four places | Needs a small update script |
+
+I'd take the last one:
+
+```
+  my-language/
+  ├── CLAUDE.md, docs/        yours
+  ├── t/checks_local.py       your own checks
+  ├── .claude/skills/         propose, review, break-it, harvest   (shared)
+  └── workbench/              method and tools, with a VERSION     (shared)
+```
+
+`make workbench-update` fetches a newer version. A check fails if a
+shared file was edited in place, and says to put the change in your own
+file or send it here. That check is what copying lacked: it turns quiet
+divergence into a decision. A plugin could still be added later for the
+commands alone.
+
+This is a design, not something tried. rs-slight's redo would test it.
+
+### Beyond languages: migrating legacy code
+
+curly is already close to a migration. It rebuilds the behaviour of an
+existing system, with that system as the judge:
+
+| In curly | In a migration |
+|---|---|
+| perl is the oracle | The old system is |
+| Never write what perl does from memory: run it | The same, for the old system |
+| `SURFACE.md`: In, Fault, Later or Cut, for each construct | The same, for each feature |
+| `DIFFERENCES.md`: what a user would notice | The release notes, kept true by a check |
+| The census: other people's programs, run both ways | Recorded real traffic, run both ways |
+| A fuzzer holding both to the same answers | The same |
+
+What curly never had to face:
+
+- **State.** perl's answer depends on its input. A legacy system's also
+  depends on a database, a clock and other services, so record and replay
+  stops being optional.
+- **Bugs people rely on.** Each needs a decision: keep, or change and say
+  so. The log suits that, but there may be thousands.
+- **A live cutover.** Two systems running side by side, with data moving
+  between them. Nothing here says anything about that.
+
+So the general core would be the oracle, the decision log, proposals,
+adversarial review, breaking it on purpose, and the handoff. Languages
+would be one use of it and migration another. I wouldn't restructure for
+that on theory: try one small migration, and move into the core only what
+both turn out to need. Until then the layout above serves languages and
+closes nothing off.
+
+### The lab, now that it's ongoing
+
+- **Test the advice on real steps.** The calculator showed what small
+  models can do on small steps, and the real projects never relied on it.
+  The next rounds should take a step from a real project.
+- **rs-slight gives a baseline.** Its first version was built without the
+  process, so a redo can be set beside it: time, bugs and size. It won't
+  be a fair race, because the second attempt knows the design.
+- **Runs don't stay as branches.** 35 of the 47 branches here are
+  experiment runs. A run gets a branch while it's going and a tag when
+  it's judged, and its record goes in `lab/`.
+
+**What I'd leave out:** a framework, or a generator for many host
+languages. Each language wrote its own compiler or interpreter, and what
+carried over was the process and the tools.
 
 ## The branches
 
@@ -203,7 +302,7 @@ the clutter.
 | Branches | What they are | Suggestion |
 |---|---|---|
 | 2: `interpreter`, `exp-designer-record` | Finished learning that never reached main | Bring the documents in, then tag. The second has compiled binaries to leave out |
-| 3: `exp-step0-clean`, `exp-designer-2`, `claude/nifty-davinci-xzl3c6` | SMOL, Ditto, Strata | SMOL looks worth its own repository; tag the others |
+| 3: `exp-step0-clean`, `exp-designer-2`, `claude/nifty-davinci-xzl3c6` | SMOL, Ditto, Strata | SMOL's whole history is in stevan/smol, so delete it; tag the others |
 | 35: `build*`, `prop*`, `prep*`, `step*`, `interp-*`, `local-*`, the other `exp-*` | Experiment bases and runs | Tag under `lab/`, then delete |
 | 1: `claude/trusting-gauss-1prgh2` | Early curly, with two commits curly doesn't have | Read them first (below), then delete |
 | 6: `claude/magical-ritchie-kgsva3`, `claude/keen-gauss-jqn6g9`, `claude/wonderful-rubin-gu2ryy`, `step2-haiku`, `step3-haiku`, `step4-sonnet` | Already in curly's main or this one | Delete |
@@ -219,23 +318,26 @@ Each step leaves `make test` passing.
 
 1. **Rescue.** Merge the interpreter section and the designer record.
    Tag and remove branches.
-2. **Separate.** Move files into `method/`, `kit/`, `example/`, `lab/`.
-   The calculator's tests then test the kit.
+2. **Separate.** Move files into `method/`, `tools/`, `start/`, `example/`
+   and `lab/`. The calculator's tests then test the shared tools.
 3. **Harvest.** Take the general parts of curly's checks, index and
    browser, SMOL's documentation check, and the traps from all of them.
 4. **Rewrite.** `process.md` corrected by the evidence above, `models.md`
    cut to a page, a README for the new shape.
-5. **Prove it.** Use the kit for real. rs-slight's next feature, typed
-   arrays, is a good trial of the light version: it needs semantic
-   decisions, and a64-slight already has arrays to check against.
+5. **Make it usable.** The update command, the check on shared files, and
+   the first skills.
+6. **Prove it.** Redo rs-slight with it, light version first, and harvest.
+7. **Then try a small migration**, and see what the core really is.
 
-## Questions for you
+## Questions still open
 
-1. **Who is it for?** I assumed you first, across your own languages,
-   written so that others could use it. A template for strangers needs
-   more explanation; a research project would put the lab at the centre.
-2. **Is the model research finished?** I assumed so, and froze it.
-3. **Did rs-slight use the workbench?** If it did, how? If you set it
-   aside on purpose, the reason matters more than anything I inferred.
-4. **Are two weights right**, or one lighter process that grows?
-5. **SMOL**: its own repository, or a tag?
+1. **Is the scope right?** "Building something with an agent, against an
+   independent source of truth", with languages first and migration as an
+   experiment. Or is that too broad?
+2. **Is the shared folder the way to use it?** The alternative worth
+   weighing is the plugin, if working only inside Claude Code is enough.
+3. **Are two weights right**, or one light process that grows?
+4. **Which legacy code** would make a good first migration? Small, with
+   behaviour you can run and record, is what matters.
+
+The rescue doesn't depend on any of these.

@@ -106,3 +106,24 @@ repository. What's collected is reviewed as any change is, and nothing in
 it is run on the way in. Rejected: a project opening the pull request
 itself, which needs access it often doesn't have; and asking people to
 remember, which is how curly's tools stayed in curly.
+
+**W12. The first step back comes once the core runs, and its programs are
+kept in `offered/`.** *(User, 29 December 2026: "yes to all three", to the
+three questions the second rs-slight raised; the third step as the latest,
+and the directory, are the agent's.)* That project ran all eleven of its
+wanted programs and 3 of 16 others, and learned it in its last step. The 16
+weren't saved. The person still chooses what goes into `wanted/` (W7).
+Rejected: putting them there directly, which lets an agent say what's
+ordinary.
+
+**W13. A step in the plan names the traps it could hit.** *(User, as W12.)*
+Step 1 of the second rs-slight was told to read `size-arithmetic`. Step 4
+wasn't, and built the fault the page describes. Rejected: telling every
+builder to read them all, which each would pay for.
+
+**W14. Medium may build on the collector or the scheduler when there's an
+oracle and a large model reads the diff, and small never does; costs are
+compared by every request.** *(User, as W12.)* `MODELS.md` kept that work
+for large models. Sonnet did it, with faults a reader could find; Haiku's
+steps there left more. Medium may also lead a detailed plan. It's from one
+run, and `MODELS.md` says so.

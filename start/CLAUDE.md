@@ -75,7 +75,8 @@ decision and step with where it is; search that.
   program or example meets, stop. Put it under "Parked" in
   `docs/PLAN.md`, in one line with the program that shows it, say so, and
   go back to the step.
-- **Step back every five steps**, or whenever the person asks, by
+- **Step back once the core runs**, by the third step at the latest, then
+  every five steps, or whenever the person asks, by
   `workbench/method/PROCESS.md`, "Stepping back".
 
 ## What's right

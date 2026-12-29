@@ -21,13 +21,15 @@ place that says so; `make checks` holds `CLAUDE.md`'s **Next:** to it, and
 
 Each step says which wanted programs it gets running, what it adds, what
 it decides, what tests it adds and where their expected output comes from,
-which documents it moves, and what it leaves out on purpose. **Referee**
+which documents it moves, and what it leaves out on purpose. **Traps**
+names the pages of `workbench/library/traps/` it could hit, for its builder
+to read, or says none: a builder reads what its step names. **Referee**
 says whether a second implementation is wanted, and why; **Size** says how
 capable a model it needs (`workbench/method/MODELS.md`).
 
 ### 0. The smallest program, end to end
 
-Referee: none. Size: [fill: size].
+Traps: [fill: traps]. Referee: none. Size: [fill: size].
 
 [fill: one literal, read, run and printed; the runner; a golden test by
 hand. If the language runs on another language's runtime, answer

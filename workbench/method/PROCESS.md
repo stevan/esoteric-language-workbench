@@ -25,8 +25,8 @@ this:
 1. **Propose.** The agent writes what the step would do, and where it
    touches semantics, a form, a builtin, or anything marked **(open)**,
    gives options and a recommendation. It says which wanted programs the
-   step gets running, and which ordinary ones it stops. It asks the
-   person at most three questions. A proposal is a few paragraphs in
+   step gets running, and which ordinary ones it stops, and which of
+   the library's traps it could hit. It asks the person at most three questions. A proposal is a few paragraphs in
    `PLAN.md`, or a message; the record goes in `DECISIONS.md`.
 2. **Decide.** The person picks. What was picked, why, and what was
    turned down become a `Dn` entry, attributed *(User)*. A default the
@@ -233,8 +233,9 @@ is the signal to park it: one line, with the program that shows it, under
 
 ### Stepping back
 
-Every session sees its own step, and none sees the direction. Every five
-steps, or whenever the person feels lost, a session that built none of
+Every session sees its own step, and none sees the direction. Once the
+core runs, by the third step at the latest, and every five steps after
+that, or whenever the person feels lost, a session that built none of
 them is asked for an unbiased review. It:
 
 1. Writes ten or more ordinary programs, not taken from the tests, and
@@ -244,9 +245,17 @@ them is asked for an unbiased review. It:
 3. Says which rules or decisions are causing the refusals it met.
 4. Says whether the next step is still the right one.
 
-It changes nothing. The person reads it and decides. A review like this
+It changes nothing in the language. It keeps its programs, as they were
+first written, in `offered/`, and the person moves the ones they want into
+`wanted/`. The person reads the review and decides. A review like this
 is what found curly's drift, in one sitting, after two weeks in which
 every check was green.
+
+The first review comes early because the wanted programs can be too narrow
+themselves. The second rs-slight ran all eleven of its own, and then 3 of
+16 ordinary ones: `and`, `or`, `/`, `>=` and `nth` were in none of the
+eleven. Its only review was its last step, and the 16 programs, the best
+list there was of what to build next, weren't kept.
 
 ### An independent implementation before calling it a bug
 

@@ -87,7 +87,7 @@ and commit the run directory on main.
 
 ## Round 3: proposing step 1 from step 0
 
-`exp-step0-clean` (commit `4f6563e`) is the repository at step 0 with
+`exp-step0-clean` (commit `4f6563e`, now the tag `lab/exp-step0-clean`) is the repository at step 0 with
 the process as it stands and no history. The brief says what a
 proposal is, since the local tier doesn't read PROCESS.md: decisions
 with rejections, the step's text with its Referee and Size lines, the

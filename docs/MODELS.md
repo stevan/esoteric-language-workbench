@@ -16,6 +16,9 @@ the model's size is a cost question. Where it isn't (a proposal, a
 model of the definition, a judgement about a design), the model's size
 is the quality.
 
+The branches this page names are tags now, `lab/` and the branch's name
+([`exp/README.md`](../exp/README.md)).
+
 ## Findings so far
 
 Six rounds on this repo's calculator, each one or two runs per cell,

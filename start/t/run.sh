@@ -20,9 +20,10 @@ build() {
 }
 
 # A test that runs longer than $TIMEOUT seconds is killed, and fails.
-# (macOS has no timeout(1), hence the watchdog.)
+# (macOS has no timeout(1).)
 TIMEOUT=${TIMEOUT-60}
-export TIMEOUT
+OUTPUT_BLOCKS=${OUTPUT_BLOCKS-16384}
+export TIMEOUT OUTPUT_BLOCKS
 
 # What every test assumes of the runtime. Add each knob here as the
 # runtime gains it, so that no test depends on the machine it runs on:
@@ -31,20 +32,28 @@ export TIMEOUT
 # export LANG_CLOCK=virtual
 # export LANG_SEED=1
 
-# The watchdog leaves a file to say it killed the test, since its own
-# output can't go down the pipe to diff: diff would wait for it.
+# What it prints goes to a file: a loop that prints without end is
+# stopped by the system at $OUTPUT_BLOCKS blocks of 512 bytes. The time is
+# an alarm, which survives exec, so nothing is left in the background to
+# kill: a Mac's sh reports every job it finds killed. Python ignores two
+# signals that the program must not. (From curly and SMOL.)
 output() {
-    rm -f "$1.killed"
     set -f                                  # $3 and $4 are split into words, not globbed
-    env $4 "./$1" $3 <"$2" 2>&1 &
-    set +f
-    pid=$!
-    ( sleep "$TIMEOUT" && : >"$1.killed" && kill "$pid" ) >/dev/null 2>&1 &
-    watchdog=$!
-    wait "$pid" 2>/dev/null
+    ( ulimit -f "$OUTPUT_BLOCKS"; exec env $4 python3 -I -c '
+import os, signal, sys
+for s in (signal.SIGPIPE, signal.SIGXFSZ):
+    signal.signal(s, signal.SIG_DFL)
+signal.alarm(int(sys.argv[1]))
+os.execv(sys.argv[2], sys.argv[2:])' "$TIMEOUT" "./$1" $3 <"$2" >"$1.output" 2>&1 ) 2>/dev/null
     status=$?
-    kill "$watchdog" 2>/dev/null
-    [ -f "$1.killed" ] && echo "killed after ${TIMEOUT}s"
+    set +f
+    if [ $status -eq 153 ]; then            # 128 and SIGXFSZ
+        echo "stopped: it printed more than $OUTPUT_BLOCKS blocks of 512 bytes"
+    else
+        cat "$1.output"
+    fi
+    rm -f "$1.output"
+    [ $status -eq 142 ] && echo "killed after ${TIMEOUT}s"       # 128 and SIGALRM
     [ $status -eq 0 ] || echo "exit: $status"
 }
 

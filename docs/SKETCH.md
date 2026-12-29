@@ -18,8 +18,8 @@ a64-slight, curly and rs-slight.
 **Not settled:** what the workbench is for: languages, or also migrating
 legacy code. Everything below on that is my proposal.
 
-**Done:** steps 1 and 2 of the order of work, and the update command of
-step 5. So "The picture" and "The branches" describe how it was before,
+**Done:** steps 1 to 3 of the order of work, but for the collection of
+bugs that recur, and the update command of step 5. So "The picture" and "The branches" describe how it was before,
 and paths there are as they were then.
 
 I read the process documents, instructions, history, checks and reviews
@@ -341,7 +341,7 @@ Each step leaves `make test` passing.
    Tag and remove branches.
 2. **Separate (done).** Move files into `workbench/`, `start/`, `example/`
    and `lab/`. The calculator's tests then test the shared tools.
-3. **Harvest.** With W7 and W8 in place, take the general parts of curly's checks, index and
+3. **Harvest (done, but for the traps).** With W7 and W8 in place, take the general parts of curly's checks, index and
    browser, SMOL's documentation check, and the traps from all of them.
 4. **Rewrite.** `process.md` corrected by the evidence above, `models.md`
    cut to a page, a README for the new shape.

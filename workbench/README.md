@@ -19,7 +19,8 @@ make workbench-update
 | `method/test-models.md` | Small programs that work out what a test should print |
 | `method/MODELS.md` | Which size of AI model for which task |
 | `tools/checks.py` | The checks every project runs, called by its own `t/checks.py` |
-| `tools/decisions/` | A browser for a decision log |
+| `tools/decisions/` | A browser for a decision log, the documents beside it, and where each step stands |
+| `tools/index.py` | An index of the documents, for when they're too long to read |
 | `tools/sync.py` | Installs, updates and guards this folder |
 | `MANIFEST` | In a project: which version this is, and what each file should be |
 

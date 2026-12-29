@@ -16,15 +16,18 @@ and both matter.
 **What a person can do with it now:** [fill: in plain words, without
 decision numbers.]
 
-**Next:** [fill: the step to propose or build, and which wanted programs
-it gets running.]
+**Next:** [fill: "step 1, ...", as `docs/PLAN.md`'s table has it, and
+which wanted programs it gets running.]
 
 Keep this to a few lines: it's loaded into every session. The account of
 each step, with its counts, goes in `docs/STATUS-LOG.md`, which isn't.
+`make checks` fails when this file passes 20,000 bytes.
 
 ## Where to look
 
-Search first, and read the part that answers the question.
+Search first, and read the part that answers the question. Once the
+documents are long, `make index` writes `docs/INDEX.md`, a line for each
+decision and step with where it is; search that.
 
 | Question | Read |
 |---|---|
@@ -94,7 +97,7 @@ Search first, and read the part that answers the question.
 - Keep a working language with passing tests at the end of every step.
   Each step adds golden tests.
 - When a form or builtin is added or changes, update `docs/LANGUAGE.md`
-  in the same commit.
+  in the same commit. Its programs are run by `make checks`.
 - When editing with scripts, assert that each replacement matched.
 - A commit that touches the implementation names its decision or plan
   step in the subject (`make hooks` installs the check).

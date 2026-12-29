@@ -9,6 +9,17 @@ be a session or two each.
 Read [`DESIGN.md`](DESIGN.md) first. Where a step meets an **(open)**
 item, propose options to the user before building (see `CLAUDE.md`).
 
+## Where the steps stand
+
+| Step | What | State |
+|---|---|---|
+| 0 | A program of one integer | built |
+| 1 | Arithmetic | built |
+| 2 | Booleans, comparisons and `if` | built |
+| 3 | Bit operations | built |
+| 4 | Exponentiation | built |
+| 5 | A budget, `(within n expr)` | built |
+
 ## Steps
 
 Each step says what it adds, what it touches, what tests it adds, and

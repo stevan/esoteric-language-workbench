@@ -16,7 +16,13 @@ is a compile error.
 A program is one expression. An expression is an integer, or an
 operator applied to two expressions:
 
-    (+ (* 6 7) (- 10 (/ 7 2)))
+```lang
+(+ (* 6 7) (- 10 (/ 7 2)))
+```
+
+```output
+49
+```
 
 `+`, `-`, `*`, `/` and `%` take exactly two arguments each. `/` divides
 and truncates toward zero, and `%` is the remainder, with the dividend's
@@ -27,7 +33,16 @@ sign: `(/ -7 2)` is `-3` and `(% -7 2)` is `-1`.
 Evaluation is left to right: an operator's left operand completely, then
 its right, then the operator; an `if`'s test, then one branch; a
 `within`'s budget, then its body. The first fault in that order ends the
-program, so `(+ (/ 1 0) (+ #true 1))` faults `division by zero`.
+program, so this one stops at the division:
+
+```lang
+(+ (/ 1 0) (+ #true 1))
+```
+
+```output
+fault: division by zero
+exit: 1
+```
 
 ## Booleans, comparisons and `if`
 

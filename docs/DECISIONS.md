@@ -59,3 +59,21 @@ and every five steps an outsider steps back.** *(As W7.)* curly gave a
 corner case the same proposal, review and decision as a feature, and put
 34 decisions about types to Stevan in two days. The numbers, two rounds,
 three questions and five steps, are guesses to be corrected by use.
+
+**W9. What came back from curly and SMOL.** *(Default, on Stevan's "you can
+bring back curly's tools now", 29 December 2026.)*
+- From curly: the decision browser as it stands, the index of documents,
+  the table of where each step stands with its check, and the runner's
+  limit on output. Its size limit on `CLAUDE.md` is from curly's
+  experience and not its code.
+- From SMOL: running the programs in the language's documentation, and
+  timing a test with an alarm instead of a job in the background.
+- The step check is simpler than curly's, which read which steps were
+  built out of a paragraph of prose. Here the table says it, and
+  `CLAUDE.md` only names the next one.
+- Left in curly until a second project needs them: the fuzzer, the scripts
+  that break the implementation on purpose, the census, and its checks
+  against perl.
+
+curly is under the Artistic License and this is MIT. The browser came from
+here, and what curly added to it is by the same author.

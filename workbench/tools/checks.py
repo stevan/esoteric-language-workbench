@@ -261,7 +261,8 @@ def check_handoff(most):
 
 def count_wanted():
     if os.path.isdir('wanted'):
-        left = [os.path.basename(p)[:-len(EXT)] for p in sorted(glob.glob(f'wanted/*{EXT}'))]
+        # One that library.py took may be a task still, with nothing written.
+        left = sorted({os.path.splitext(os.path.basename(p))[0] for p in glob.glob('wanted/*')} - {'README'})
         print(f'wanted: {len(left)} programs don\'t run yet' + (f': {", ".join(left)}' if left else ''))
 
 def count_blanks():
@@ -301,6 +302,7 @@ def main(argv, root, ext, impl, test_dirs=None, own=None, handoff=20000):
         bad = [b for check in [*shared.values(), *own.values()] for b in check()]
         count_wanted()
         count_blanks()
+        sync.notice()
     elif what in shared or what in own:
         bad = {**shared, **own}[what]()
     else:

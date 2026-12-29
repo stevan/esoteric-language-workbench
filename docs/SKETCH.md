@@ -18,8 +18,8 @@ a64-slight, curly and rs-slight.
 **Not settled:** what the workbench is for: languages, or also migrating
 legacy code. Everything below on that is my proposal.
 
-**Done:** steps 1 to 3 of the order of work, but for the collection of
-bugs that recur, and the update command of step 5. So "The picture" and "The branches" describe how it was before,
+**Done:** steps 1 to 3 of the order of work, and the update command of
+step 5. So "The picture" and "The branches" describe how it was before,
 and paths there are as they were then.
 
 I read the process documents, instructions, history, checks and reviews
@@ -314,106 +314,20 @@ closes nothing off.
 languages. Each language wrote its own compiler or interpreter, and what
 carried over was the process and the tools.
 
-## The library (proposed)
+## The library (built)
 
-*Stevan's idea, 29 December 2026: a collection of example programs, each
-with what it exercises in a language, and the background files grown into
-"a database of pointers to prior-art", with new projects sending back
-updates. The shape below is my proposal; nothing is built.*
+Stevan's idea of 29 December 2026: a collection of example programs, each
+with what it exercises, and background files grown into a database of prior
+art, with projects sending back improvements. It's in
+[`workbench/library/`](../workbench/library/README.md), and W10 and W11 in
+[`DECISIONS.md`](DECISIONS.md) say why it has the shape it has.
 
-```
-  workbench/library/
-  ├── programs/     tasks a language might be asked to do
-  │     word-count/
-  │       task.md       what it does, what it needs, where it came from
-  │       input         what it reads
-  │       output        exactly what it prints
-  │       smol.smol  curly.pl  ...   how other languages wrote it
-  ├── prior-art/    a page for each thing someone read
-  │     misty.md  join-calculus.md  chez-one-shot-continuations.md ...
-  └── traps/        bugs that recur, each with where it was met
-```
+It started small: ten programs, ten pages of prior art and six traps. The
+redo of rs-slight will say whether the shape is right. What to look for:
 
-The material exists. a64-slight, curly, SMOL and rs-slight have about 150
-example programs between them, and three have background files with notes
-worth keeping.
-
-### A program is a task, not a source file
-
-SMOL and curly both have a word counter. curly's splits a text; SMOL's
-starts from a list of words somebody already split, because SMOL has no
-`split`. The two sources don't show that anything was avoided. One shared
-task would: *read this text, print each word and its count*.
-
-So the entry is the task, with its input and exact output, which work in
-any language. The sources beside it are there to compare.
-
-```
-title:   Count the words in a text
-kind:    text            ordinary, or a showpiece, or a benchmark
-needs:   read stdin, split a string, a map, sort by value, padded output
-from:    curly (wordfreq), SMOL (16-words)
-```
-
-What that gives:
-
-- **A menu for `wanted/`.** A new project browses by `kind` and `needs`,
-  and the person picks. The picking stays theirs (W7): the library widens
-  what they think of, and doesn't choose.
-- **An independent answer.** Once two languages print the same output, a
-  third has an expected output that came from neither itself nor a model.
-- **A way to choose the next step.** With `needs` written down, "what would
-  a map get running?" is a search.
-
-### Prior art is a page for each thing read
-
-The best notes in a64-slight's background say what a thing is, what's like
-and unlike it, which ideas were taken, which weren't, and why. The page
-keeps that and adds what makes it findable:
-
-```
-title:   The join calculus
-about:   concurrency, waiting for several messages
-read:    2026-10, for a64-slight
-source:  Fournet and Gonthier, 1996; JoCaml; Polyphonic C#
-used by: a64-slight, not in the core (D8, D276); as a library, perhaps
-```
-
-One rule matters more than the format: **a page is written by someone who
-read the thing, and says when and which version.** An agent asked to "add
-prior art" can produce a convincing list from memory, and a wrong pointer
-is worse than none.
-
-A project's `BACKGROUND.md` stays, and gets shorter: its own history and
-what it parked, with links into the library.
-
-### Sending things back
-
-Today "make the change in the workbench" is advice, and curly shows what
-happens to advice. A session working on a language usually can't write to
-this repository. But this one can read any public project, which is how
-curly's tools came back. So the project offers, and the workbench collects:
-
-```
-  in the project                       in the workbench
-  to-workbench/                        sync.py collect ../curly
-    library/prior-art/misty.md   ───▶    lists what each project offers,
-    library/programs/log-append/         copies in what's chosen,
-    tools/checks.py                      and it's reviewed as a pull request
-```
-
-`make checks` in the project says "3 things to send back". When the next
-update brings them in, it says they can go. It would work for tools and
-the method too, not only the library.
-
-### Starting small
-
-Ten or so programs that at least two languages already have, the
-prior-art pages worth moving from a64-slight and curly, and the five
-recurring bugs from the table above. Enough for rs-slight's redo to use,
-which will say whether the shape is right. If the library grows past a
-megabyte or so, it can stop being copied into every project and be looked
-up instead.
+- Did anyone take a program from it into `wanted/`?
+- Did a trap stop a bug, or was it read after?
+- Did anything come back?
 
 ## The branches
 
@@ -442,7 +356,7 @@ Each step leaves `make test` passing.
    Tag and remove branches.
 2. **Separate (done).** Move files into `workbench/`, `start/`, `example/`
    and `lab/`. The calculator's tests then test the shared tools.
-3. **Harvest (done, but for the traps).** With W7 and W8 in place, take the general parts of curly's checks, index and
+3. **Harvest (done).** With W7 and W8 in place, take the general parts of curly's checks, index and
    browser, SMOL's documentation check, and the traps from all of them.
 4. **Rewrite.** `process.md` corrected by the evidence above, `models.md`
    cut to a page, a README for the new shape.

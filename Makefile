@@ -5,6 +5,7 @@
 test:
 	@$(MAKE) --no-print-directory -C example/calculator test
 	@python3 tests/sync_test.py
+	@python3 tests/library_test.py
 
 hooks:
 	@$(MAKE) --no-print-directory -C example/calculator hooks

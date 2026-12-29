@@ -13,7 +13,7 @@ native code. It has since been used for
 ## The picture
 
 ```
-  workbench/    shared: the method and the tools      ⇄  every project
+  workbench/    shared: method, tools and a library   ⇄  every project
   start/        what a new project begins with        →  becomes its own
   example/      the calculator, a finished language using both
   lab/          experiments: which AI model can do what
@@ -42,7 +42,8 @@ Then, in `../my-language`:
    Those are the first entries in `docs/DECISIONS.md`, and they're yours,
    not the agent's.
 3. Write five to ten programs you'd want to write in it, in `wanted/`.
-   They're how you'll know whether it's useful.
+   They're how you'll know whether it's useful, and the library has some
+   to choose from.
 4. Set `EXT` and `build` at the top of `t/run.sh`, and the same names in
    `t/checks.py`.
 5. Build step 0, the smallest program that runs end to end. From then on
@@ -64,10 +65,19 @@ make workbench-update
 A project with no such target can run
 `python3 workbench/tools/sync.py update`.
 
+What a project learns comes back too. It puts it in `to-workbench/`, and
+here, in this repository, this brings it in to be reviewed:
+
+```bash
+python3 workbench/tools/sync.py collect ../my-language
+```
+
 ## Reading it
 
 - [`workbench/method/PROCESS.md`](workbench/method/PROCESS.md): the
   method, and why each part of it is there. Start here.
+- [`workbench/library/`](workbench/library/README.md): programs a language
+  might run, prior art, and bugs that keep turning up.
 - [`example/calculator/`](example/calculator/): the method, worked, on a
   small language.
 - [`lab/README.md`](lab/README.md): the experiments and what they found.

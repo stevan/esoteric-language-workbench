@@ -35,7 +35,8 @@ decision and step with where it is; search that.
 | What was agreed about the design? | `docs/DESIGN.md`; **(open)** marks what hasn't been confirmed |
 | Why is it so, and what was turned down? | `docs/DECISIONS.md`; check it before "improving" something |
 | What's built, what's to come, and what's parked? | `docs/PLAN.md` |
-| What came before? | `docs/BACKGROUND.md` |
+| What came before? | `docs/BACKGROUND.md`; `workbench/library/prior-art/` for what other projects read |
+| Has another project met this bug? | `workbench/library/traps/`; read them all before step 0, they're short |
 | How do we work, and why? | `workbench/method/PROCESS.md` |
 
 ## What to build
@@ -109,9 +110,9 @@ decision and step with where it is; search that.
   ask in a session with a person; as a sub-agent, build and put it first
   in your report.
 - **`workbench/` is shared with other projects: don't edit it here.** A
-  check only this language needs goes in `t/checks.py`. A change every
-  language would want is made in the workbench, then `make
-  workbench-update` brings it here.
+  check only this language needs goes in `t/checks.py`. Something every
+  project would want, a lesson, a trap or something you read included, goes
+  in `to-workbench/`, laid out as `workbench/` is (its README).
 
 ## Code style
 

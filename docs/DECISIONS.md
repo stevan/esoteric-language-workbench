@@ -77,3 +77,32 @@ bring back curly's tools now", 29 December 2026.)*
 
 curly is under the Artistic License and this is MIT. The browser came from
 here, and what curly added to it is by the same author.
+
+**W10. A library, shared like the tools: programs, prior art and traps.**
+*(User, 29 December 2026: "a collection of different example programs, each
+with metadata about what it would exercise in a language", and a background
+file that "could become kind of a database of pointers to prior-art"; the
+shape as proposed, on "Open PR, build library". Traps, and the details
+below, are the agent's.)*
+- **A program is a task with an exact output**, not a source file. curly,
+  SMOL, a64-slight and rs-slight had some 150 example programs between them
+  and no two did the same thing, so none could check another.
+- **Its answer comes from Python written from the task**, and agreed with
+  at least one other language when it was added.
+- **It says which languages couldn't run it.** Of the first nine written as
+  ordinary Perl, curly ran five.
+- **A page of prior art says who read the thing and when.** Rejected:
+  letting an agent fill it from what it knows, which is quick, plausible
+  and sometimes invented.
+- It's copied into every project while it's small. At about a megabyte it
+  should be looked up instead.
+
+**W11. A project offers and the workbench collects: `to-workbench/`, and
+`sync.py collect`.** *(As W10: "It would be good if new projects could send
+back updates and improvements in the same way as with other shared
+resources"; the way is the agent's.)* A session in a language's repository
+usually can't write to this one, but this one can read any public
+repository. What's collected is reviewed as any change is, and nothing in
+it is run on the way in. Rejected: a project opening the pull request
+itself, which needs access it often doesn't have; and asking people to
+remember, which is how curly's tools stayed in curly.

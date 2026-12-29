@@ -65,7 +65,7 @@ def main(tmp):
     runner = os.path.join(new, 't', 'run.sh')
     text = open(runner).read()
     assert 'node bin/langc.ts -o "$2" "$1"' in text
-    write(runner, text.replace('node bin/langc.ts -o "$2" "$1"', '''printf '#!/bin/sh\\ncat "%s"\\n' "$1" >"$2" && chmod +x "$2"'''), 'w')
+    write(runner, text.replace('node bin/langc.ts -o "$2" "$1"', '''printf '#!/bin/sh\\ncat "%s/%s"\\n' "$PWD" "$1" >"$2" && chmod +x "$2"'''), 'w')
     code, said = run('make', 'test', cwd=new)
     ok('the runner runs a test through `build`', code == 0 and '1 tests, 0 failed' in said, said)
     own = os.path.join(new, 't', 'checks.py')
@@ -135,7 +135,7 @@ def main(tmp):
     for name, body, expected in (
             ('never ends', 'exec sleep 30', 'killed after 1s'),
             ('prints without end', 'exec yes', 'stopped: it printed more than')):
-        write(runner, text.replace('''printf '#!/bin/sh\\ncat "%s"\\n' "$1" >"$2"''', f'''printf '#!/bin/sh\\n{body}\\n' >"$2"'''), 'w')
+        write(runner, text.replace('''printf '#!/bin/sh\\ncat "%s/%s"\\n' "$PWD" "$1" >"$2"''', f'''printf '#!/bin/sh\\n{body}\\n' >"$2"'''), 'w')
         r = subprocess.run(['./t/run.sh', 't/001-spin.lang'], cwd=new, capture_output=True, text=True, env={**os.environ, 'TIMEOUT': '1' if 'ends' in name else '20'})
         ok(f'the runner stops a program that {name}', r.returncode != 0 and expected in r.stdout, r.stdout + r.stderr)
     write(runner, text, 'w')

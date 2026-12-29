@@ -363,6 +363,7 @@ Each step leaves `make test` passing.
 5. **Make it usable.** The update command and the check on shared files
    (done), and the first skills.
 6. **Prove it.** Redo rs-slight with it, light version first, and harvest.
+   Planned and ready to run: [`lab/rs-slight/`](../lab/rs-slight/README.md).
 7. **Then try a small migration**, and see what the core really is.
 
 ## Questions still open

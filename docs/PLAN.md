@@ -81,6 +81,9 @@ test or model changed. One thing landed differently from the text: the
 reader still makes `#true` and `#false` symbols, and `codegen.ts` gives them
 their meaning.
 
+(The branches this plan names are tags now, `lab/` and the branch's
+name: `exp/README.md`.)
+
 The experiment's record is in `docs/MODELS.md`. Two models built this
 step cold from the same commit: Sonnet's build is the branch
 `step2-sonnet`, Haiku's `step2-haiku`, which is what main took; Haiku

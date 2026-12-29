@@ -33,6 +33,32 @@ a64-slight it was where a process may wait, which decided what a waiting
 process holds, and so the collector, the scheduler and the calling
 convention. Name it, so a proposal that touches it is recognised.]
 
+## What the host gives, and what the language overrides
+
+[For an interpreter, or anything that runs on another language's runtime;
+cut it otherwise. `PROCESS.md`, "An interpreter instead of a compiler",
+has the reasons. For each line: what the host does, which decision
+governs, and what the interpreter does: **inherits** (and the test that
+shows that's right), **overrides** (and how), or **asks** (a question for
+the person, under Open questions). Answer it at step 0, before the code;
+a step that brings a new kind of value adds its lines.]
+
+- **Integers**, their range, and what happens past it: [ ]
+- **Division, remainder and exponentiation**: [ ]
+- **Bit operations and shifts**: [ ]
+- **Comparison and equality, across types**: [ ]
+- **Printing a value**: [ ]
+- **Strings**: what a character is, indexing, ordering, escapes, invalid
+  source text, a byte order mark: [ ]
+- **Names**: whether a program's name can find something of the host's
+  (`toString`, `constructor`): [ ]
+- **The order of evaluation, and of a collection's contents**: [ ]
+- **Errors before running, faults, and the exit**: what an uncaught
+  exception does, how output is flushed, how the status is set: [ ]
+- **Depth and tail calls**: how deep the host's stack goes, and what a
+  program nested deeper does: [ ]
+- **Time**: [ ]
+
 ## Values and memory
 
 [Encodings, allocation, collection.]

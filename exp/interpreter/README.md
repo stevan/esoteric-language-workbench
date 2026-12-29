@@ -30,7 +30,8 @@ stack allowed into a decided, flagged limit.
 ## The branches
 
 All in this repository. None is merged into main; `interpreter` is the
-variant itself.
+variant itself. Each is a tag now, `lab/` and the name below
+([`exp/README.md`](../README.md)).
 
 | Branch | What it is |
 |---|---|
